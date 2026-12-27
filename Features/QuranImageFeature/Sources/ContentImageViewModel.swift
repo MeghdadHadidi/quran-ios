@@ -21,11 +21,18 @@ import VLogging
 class ContentImageViewModel: ObservableObject {
     // MARK: Lifecycle
 
-    init(reading: Reading, page: Page, imageDataService: ImageDataService, overlayService: VerseOverlayService) {
+    init(
+        reading: Reading,
+        page: Page,
+        imageDataService: ImageDataService,
+        overlayService: VerseOverlayService,
+        textForAyahs: @escaping ([AyahNumber]) async throws -> [AyahNumber: String] = { _ in [:] }
+    ) {
         self.page = page
         self.reading = reading
         self.imageDataService = imageDataService
         self.overlayService = overlayService
+        self.textForAyahs = textForAyahs
         overlays = overlayService.overlays.restricted(to: page)
         undimmedVerses = overlayService.overlays.undimmedVerses(on: page)
 
@@ -54,6 +61,8 @@ class ContentImageViewModel: ObservableObject {
     @Published var imagePage: ImagePage?
     /// Whether the page has no image to show because loading it failed.
     @Published private(set) var loadFailed = false
+    /// The Arabic text of the page's ayahs, for VoiceOver.
+    @Published private(set) var ayahTexts: [AyahNumber: String] = [:]
     @Published var scrollToVerse: AyahNumber?
     @Published var scale: WordFrameScale = .zero
     @Published var imageFrame: CGRect = .zero
@@ -118,6 +127,18 @@ class ContentImageViewModel: ObservableObject {
         }
     }
 
+    func loadAyahTexts() async {
+        do {
+            ayahTexts = try await textForAyahs(page.verses)
+        } catch {
+            // VoiceOver still reads the ayahs' names.
+            guard !Task.isCancelled else {
+                return
+            }
+            crasher.recordError(error, reason: "Failed to retrieve ayah texts for VoiceOver")
+        }
+    }
+
     /// Scrolls only while the view is on screen, so content being replaced can't use up the navigation target.
     func onAppear() {
         isVisible = true
@@ -149,6 +170,7 @@ class ContentImageViewModel: ObservableObject {
 
     private let imageDataService: ImageDataService
     private let overlayService: VerseOverlayService
+    private let textForAyahs: ([AyahNumber]) async throws -> [AyahNumber: String]
     private let reading: Reading
     private var cancellables: Set<AnyCancellable> = []
     private var isVisible = false

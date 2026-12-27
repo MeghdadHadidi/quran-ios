@@ -821,7 +821,9 @@ private func featuresTargets() -> [[Target]] {
             "QuranLocalization",
             "QuranTextKit",
             "Caching",
-        ], testDependencies: ["TestResources", "UIx"]),
+            "Crashing",
+            "VerseTextPersistence",
+        ], testDependencies: ["QuranResources", "TestResources", "UIx"]),
 
         target(type, name: "ReadingSelectorFeature", dependencies: [
             "AppDependencies",

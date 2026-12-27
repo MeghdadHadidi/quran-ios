@@ -7,6 +7,7 @@
 
 import AnnotationsService
 import Combine
+import Crashing
 import ImageService
 import LinePagePersistence
 import NoorUI
@@ -25,12 +26,14 @@ final class ContentLineViewModel: ObservableObject {
         reading: Reading,
         page: Page,
         linePageAssetService: LinePageAssetService,
-        overlayService: VerseOverlayService
+        overlayService: VerseOverlayService,
+        textForAyahs: @escaping ([AyahNumber]) async throws -> [AyahNumber: String] = { _ in [:] }
     ) {
         self.reading = reading
         self.page = page
         self.linePageAssetService = linePageAssetService
         self.overlayService = overlayService
+        self.textForAyahs = textForAyahs
         let contentStatePreferences = QuranContentStatePreferences.shared
         showSidelines = reading.usesLinePageSidelines && contentStatePreferences.showLinePageSidelines
         showLineDividers = reading.usesLinePageDividers && contentStatePreferences.showLinePageDividers
@@ -84,6 +87,8 @@ final class ContentLineViewModel: ObservableObject {
     @Published var assets: LinePageAssets?
     /// Whether the page has no line images to show because loading them failed.
     @Published private(set) var loadFailed = false
+    /// The Arabic text of the page's ayahs, for VoiceOver.
+    @Published private(set) var ayahTexts: [AyahNumber: String] = [:]
     @Published private(set) var geometryData: LinePageGeometryData
     @Published private var overlays: VerseOverlays
     @Published private(set) var undimmedVerses: Set<AyahNumber>?
@@ -168,6 +173,18 @@ final class ContentLineViewModel: ObservableObject {
         }
     }
 
+    func loadAyahTexts() async {
+        do {
+            ayahTexts = try await textForAyahs(page.verses)
+        } catch {
+            // VoiceOver still reads the ayahs' names.
+            guard !Task.isCancelled else {
+                return
+            }
+            crasher.recordError(error, reason: "Failed to retrieve ayah texts for VoiceOver")
+        }
+    }
+
     func layout(for availableSize: CGSize, showHeaderFooter: Bool) -> LinePageLayout? {
         guard let assets else {
             currentLayout = nil
@@ -242,6 +259,7 @@ final class ContentLineViewModel: ObservableObject {
 
     private let reading: Reading
     private let overlayService: VerseOverlayService
+    private let textForAyahs: ([AyahNumber]) async throws -> [AyahNumber: String]
     private let linePageAssetService: LinePageAssetService
     private let linePageMetrics: LinePageMetrics
     @Published private var showSidelines: Bool

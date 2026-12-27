@@ -20,6 +20,7 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
     public init(
         decorations: ImageDecorations,
         ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]] = [:],
+        ayahTexts: [AyahNumber: String] = [:],
         image: () -> UIImage?,
         onAyahReadingBookmarkTap: @escaping (AyahNumber, CGPoint) -> Void = { _, _ in },
         onScaleChange: @escaping (WordFrameScale) -> Void,
@@ -28,6 +29,7 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
         @ViewBuilder footer: () -> Footer
     ) {
         self.ayahReadingBookmarks = ayahReadingBookmarks
+        self.ayahTexts = ayahTexts
         self.onAyahReadingBookmarkTap = onAyahReadingBookmarkTap
         self.decorations = decorations
         self.image = image()
@@ -69,6 +71,7 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
     @State private var contentWidth: CGFloat = 0
     @Environment(\.layoutDirection) private var layoutDirection
     private let ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]]
+    private let ayahTexts: [AyahNumber: String]
     private let onAyahReadingBookmarkTap: (AyahNumber, CGPoint) -> Void
     @State private var pressedReadingBookmarkAyah: AyahNumber?
     private let onScaleChange: (WordFrameScale) -> Void
@@ -132,6 +135,15 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
                 ))
             }
             .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay {
+                AyahAccessibilityElements(
+                    placements: layout.ayahPlacements,
+                    texts: ayahTexts,
+                    bookmarks: ayahReadingBookmarks,
+                    onActivate: onAyahReadingBookmarkTap
+                )
+            }
             .overlay {
                 AyahReadingBookmarkTargets(
                     markers: layout.ayahMarkers,
@@ -139,6 +151,8 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
                     pressedAyah: $pressedReadingBookmarkAyah,
                     onTap: onAyahReadingBookmarkTap
                 )
+                // The ayah elements describe the bookmarks and open the same menu.
+                .accessibilityHidden(true)
             }
     }
 

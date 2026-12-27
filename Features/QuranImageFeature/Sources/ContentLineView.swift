@@ -30,6 +30,7 @@ struct ContentLineView: View {
             highlightColorsByVerse: viewModel.highlightColorsByVerse,
             undimmedVerses: viewModel.undimmedVerses,
             ayahReadingBookmarks: viewModel.ayahReadingBookmarks,
+            ayahTexts: viewModel.ayahTexts,
             pageReadingBookmarks: viewModel.pageReadingBookmarks,
             drawsAyahNumbersAndSuraHeaders: viewModel.drawsAyahNumbersAndSuraHeaders,
             chromeStyle: viewModel.chromeStyle,
@@ -57,6 +58,9 @@ struct ContentLineView: View {
             .task {
                 await viewModel.loadLinePage()
             }
+            .task {
+                await viewModel.loadAyahTexts()
+            }
     }
 }
 
@@ -71,6 +75,7 @@ private struct ContentLineViewBody: View {
     let highlightColorsByVerse: [AyahNumber: Color]
     let undimmedVerses: Set<AyahNumber>?
     let ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]]
+    let ayahTexts: [AyahNumber: String]
     let pageReadingBookmarks: [ReadingBookmarkIndicator]
     let drawsAyahNumbersAndSuraHeaders: Bool
     let chromeStyle: QuranPageChromeStyle
@@ -143,6 +148,17 @@ private struct ContentLineViewBody: View {
             alignment: .topLeading
         )
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .overlay {
+            if let layout {
+                AyahAccessibilityElements(
+                    placements: AyahAccessibilityPlacement.placements(in: layout),
+                    texts: ayahTexts,
+                    bookmarks: ayahReadingBookmarks,
+                    onActivate: onAyahReadingBookmarkTap
+                )
+            }
+        }
         .overlay {
             if let layout {
                 AyahReadingBookmarkTargets(
@@ -151,6 +167,8 @@ private struct ContentLineViewBody: View {
                     pressedAyah: $pressedReadingBookmarkAyah,
                     onTap: onAyahReadingBookmarkTap
                 )
+                // The ayah elements describe the bookmarks and open the same menu.
+                .accessibilityHidden(true)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
