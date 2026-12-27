@@ -41,6 +41,11 @@ struct ContentLineView: View {
             onGlobalFrameChange: viewModel.updateContentFrame
         )
         return content
+            .overlay {
+                if viewModel.loadFailed {
+                    LoadFailureView(retry: { Task { await viewModel.loadLinePage() } })
+                }
+            }
             .geometryActions(
                 PageGeometryActions(
                     id: ObjectIdentifier(viewModel),

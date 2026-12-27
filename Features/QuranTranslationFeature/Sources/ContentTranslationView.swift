@@ -42,6 +42,13 @@ public struct ContentTranslationView: View {
 
     public var body: some View {
         content
+            // Content that failed to update shows other verses or translations than the selected ones.
+            .opacity(viewModel.loadFailed ? 0 : 1)
+            .overlay {
+                if viewModel.loadFailed {
+                    LoadFailureView(retry: { Task { await viewModel.load() } })
+                }
+            }
             .geometryActions(
                 PageGeometryActions(
                     id: ObjectIdentifier(viewModel),

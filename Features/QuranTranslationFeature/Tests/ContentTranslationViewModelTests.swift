@@ -15,6 +15,17 @@ import XCTest
 
 @MainActor
 final class ContentTranslationViewModelTests: XCTestCase {
+    func testLoadReportsAFailure() async {
+        // Its data services find no files.
+        let sut = makeContentTranslationViewModel()
+        sut.verses = [Quran.hafsMadani1405.firstVerse]
+        XCTAssertFalse(sut.loadFailed)
+
+        await sut.load()
+
+        XCTAssertTrue(sut.loadFailed)
+    }
+
     func testVerseNumberItemsIncludeLiveIndicatorsAndRemoveClearedBadges() throws {
         let verse = Quran.hafsMadani1405.firstVerse
         let service = VerseOverlayService()

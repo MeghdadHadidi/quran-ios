@@ -36,6 +36,11 @@ struct ContentImageView: View {
                 onGlobalFrameChange: { viewModel.imageFrame = $0 }
             )
         }
+        .overlay {
+            if viewModel.loadFailed {
+                LoadFailureView(retry: { Task { await viewModel.loadImagePage() } })
+            }
+        }
         .geometryActions(
             PageGeometryActions(
                 id: ObjectIdentifier(viewModel),
