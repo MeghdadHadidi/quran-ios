@@ -291,6 +291,56 @@ final class QueuePlayerTests: XCTestCase {
         await fulfillment(of: [resumed], timeout: 5)
     }
 
+    // MARK: - Interruptions
+
+    func test_interruptionEnd_resumesPlaybackItPaused() async throws {
+        let sut = try await makeAudioPlayerWaitingOutAVerseDelay()
+
+        sut.onAudioInterruption(type: .began)
+        sut.onAudioInterruption(type: .endedShouldResume)
+
+        // Resuming waits out the rest of the delay.
+        await waitForDelays(count: 2)
+        XCTAssertEqual(clock.delays.count, 2)
+        stop(sut)
+    }
+
+    func test_interruptionEnd_keepsPlaybackTheUserPausedBeforeItPaused() async throws {
+        let sut = try await makeAudioPlayerWaitingOutAVerseDelay()
+
+        sut.pause()
+        sut.onAudioInterruption(type: .began)
+        sut.onAudioInterruption(type: .endedShouldResume)
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(clock.delays.count, 1)
+        stop(sut)
+    }
+
+    func test_interruptionEnd_keepsPlaybackTheUserPausedDuringItPaused() async throws {
+        let sut = try await makeAudioPlayerWaitingOutAVerseDelay()
+
+        sut.onAudioInterruption(type: .began)
+        sut.pause()
+        sut.onAudioInterruption(type: .endedShouldResume)
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(clock.delays.count, 1)
+        stop(sut)
+    }
+
+    func test_interruptionEnd_resumesAfterOverlappingInterruptions() async throws {
+        let sut = try await makeAudioPlayerWaitingOutAVerseDelay()
+
+        sut.onAudioInterruption(type: .began)
+        sut.onAudioInterruption(type: .began)
+        sut.onAudioInterruption(type: .endedShouldResume)
+
+        await waitForDelays(count: 2)
+        XCTAssertEqual(clock.delays.count, 2)
+        stop(sut)
+    }
+
     // MARK: Private
 
     private var audioFiles: SilentAudioFiles!
@@ -355,6 +405,31 @@ final class QueuePlayerTests: XCTestCase {
         await fulfillment(of: [actions.playbackEnded], timeout: 5)
         XCTAssertEqual(actions.events, [.frameChanged(0, 0), .frameChanged(0, 0), .playbackEnded])
         XCTAssertEqual(clock.delays, [1])
+    }
+
+    /// A player in a between-verse delay, when each resume starts another wait that `clock` records.
+    private func makeAudioPlayerWaitingOutAVerseDelay() async throws -> AudioPlayer {
+        let sut = AudioPlayer(
+            request: try makeGappedRequest(verseDelay: .full),
+            rate: 1,
+            sleep: { [clock] in await clock?.sleep($0) }
+        )
+        sut.startPlaying()
+        await waitForVerseDelay()
+        return sut
+    }
+
+    private func waitForDelays(count: Int) async {
+        let deadline = Date().addingTimeInterval(5)
+        while clock.delays.count < count, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
+
+    /// Stops `player` and releases the waits it left pending.
+    private func stop(_ player: AudioPlayer) {
+        player.stop()
+        clock.elapseAll()
     }
 
     /// Waits until a verse ends and the player starts waiting out the delay after it.
