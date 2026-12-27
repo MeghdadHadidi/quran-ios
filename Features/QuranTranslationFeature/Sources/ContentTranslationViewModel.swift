@@ -135,6 +135,9 @@ public final class ContentTranslationViewModel: ObservableObject {
         didSet { recordListUpdate(reason: "content_loaded") }
     }
 
+    /// Whether the current verses and translations couldn't be loaded, so any loaded content is out of date.
+    @Published private(set) var loadFailed = false
+
     @Published var expandedTranslations: [AyahNumber: [Translation: [Range<String.Index>]]] = [:] {
         didSet { recordListUpdate(reason: "translation_expanded") }
     }
@@ -289,6 +292,7 @@ public final class ContentTranslationViewModel: ObservableObject {
     }
 
     func load() async {
+        loadFailed = false
         do {
             let requestedVerses = verses
             let requestedTranslationIds = selectedTranslations
@@ -318,7 +322,11 @@ public final class ContentTranslationViewModel: ObservableObject {
         } catch is CancellationError {
             logger.info("Cancelled translations data load")
         } catch {
-            // TODO: should show error to the user
+            // The database reports a cancelled read as its own error.
+            guard !Task.isCancelled else {
+                return
+            }
+            loadFailed = true
             crasher.recordError(error, reason: "Failed to retrieve quran page details")
         }
     }

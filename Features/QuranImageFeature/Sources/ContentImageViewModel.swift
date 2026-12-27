@@ -52,6 +52,8 @@ class ContentImageViewModel: ObservableObject {
 
     let page: Page
     @Published var imagePage: ImagePage?
+    /// Whether the page has no image to show because loading it failed.
+    @Published private(set) var loadFailed = false
     @Published var scrollToVerse: AyahNumber?
     @Published var scale: WordFrameScale = .zero
     @Published var imageFrame: CGRect = .zero
@@ -88,6 +90,8 @@ class ContentImageViewModel: ObservableObject {
             return
         }
 
+        loadFailed = false
+
         do {
             let imagePage = try await imageDataService.imageForPage(page)
             try Task.checkCancellation()
@@ -105,10 +109,11 @@ class ContentImageViewModel: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
-            guard ReadingPreferences.shared.reading == reading else {
+            // The database reports a cancelled read as its own error.
+            guard !Task.isCancelled, ReadingPreferences.shared.reading == reading else {
                 return
             }
-            // TODO: should show error to the user
+            loadFailed = imagePage == nil
             crasher.recordError(error, reason: "Failed to retrieve quran image details")
         }
     }

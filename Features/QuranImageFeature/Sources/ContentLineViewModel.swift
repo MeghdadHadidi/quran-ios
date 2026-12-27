@@ -82,6 +82,8 @@ final class ContentLineViewModel: ObservableObject {
     let page: Page
 
     @Published var assets: LinePageAssets?
+    /// Whether the page has no line images to show because loading them failed.
+    @Published private(set) var loadFailed = false
     @Published private(set) var geometryData: LinePageGeometryData
     @Published private var overlays: VerseOverlays
     @Published private(set) var undimmedVerses: Set<AyahNumber>?
@@ -120,6 +122,7 @@ final class ContentLineViewModel: ObservableObject {
         let page = page
         let linePageAssetService = linePageAssetService
 
+        loadFailed = false
         let result = await linePageAssetService.assetsForPage(page)
 
         switch result {
@@ -161,6 +164,7 @@ final class ContentLineViewModel: ObservableObject {
             scrollToVerseIfNeeded()
         case .unavailable:
             logger.warning("Quran Line Page: assets unavailable for page \(page.pageNumber)")
+            loadFailed = assets == nil
         }
     }
 
