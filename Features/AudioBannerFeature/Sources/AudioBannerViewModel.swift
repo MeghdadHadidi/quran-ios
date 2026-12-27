@@ -158,14 +158,20 @@ public final class AudioBannerViewModel: ObservableObject {
         let runningDownloads = await downloader.runningAudioDownloads()
         logger.info("AudioBanner: loaded runningAudioDownloads count: \(runningDownloads.count)")
 
+        // The view appeared again after playback was requested, so keep its state.
+        guard currentTask == nil else {
+            return
+        }
+
         if runningDownloads.isEmpty {
             playingState = .stopped
         } else {
-            cancellableTasks.insert(
-                Task {
-                    await observe(runningDownloads)
-                }.asCancellableTask()
-            )
+            currentTask = Task { [weak self] in
+                await self?.showProgress(of: runningDownloads)
+                if !Task.isCancelled {
+                    self?.playbackEnded()
+                }
+            }.asCancellableTask()
         }
     }
 
@@ -203,7 +209,9 @@ public final class AudioBannerViewModel: ObservableObject {
     private var verseDelay: VerseDelay = AudioPreferences.shared.verseDelay
     private var repetitionDelay: RepetitionDelay = AudioPreferences.shared.repetitionDelay
     private var reciters: [Reciter] = []
-    private var cancellableTasks: Set<CancellableTask> = []
+    /// Prepares and starts playback, or shows the progress of downloads already running at launch.
+    /// Setting it cancels the previous one, which must then leave playback and its state alone.
+    private var currentTask: CancellableTask?
     private var cancellables: Set<AnyCancellable> = []
 
     @Published private var playingState: PlaybackState = .stopped {
@@ -299,44 +307,10 @@ public final class AudioBannerViewModel: ObservableObject {
 
         recentRecitersService.updateRecentRecitersList(selectedReciter)
 
-        cancellableTasks.task { [weak self] in
+        currentTask = Task { [weak self] in
             do {
                 let streaming = AudioPreferences.shared.streamingEnabled
-
-                if streaming {
-                    // For gapless streaming, the timing database must still be available locally.
-                    if case .gapless = selectedReciter.audioType {
-                        let dbReady = self?.downloader.databaseDownloaded(reciter: selectedReciter) ?? true
-                        logger.info("AudioBanner: streaming gapless – database ready? \(dbReady)")
-                        if !dbReady {
-                            self?.playingState = .downloading(progress: 0)
-                            let download = try await self?.downloader.downloadDatabase(reciter: selectedReciter)
-                            guard let download else {
-                                logger.info("AudioBanner: couldn't create database download request")
-                                return
-                            }
-                            await self?.observe([download])
-                            logger.info("AudioBanner: database download completed")
-                        }
-                    }
-                } else {
-                    let downloaded = await self?.downloader.downloaded(reciter: selectedReciter, from: from, to: end) ?? true
-                    logger.info("AudioBanner: reciter downloaded? \(downloaded)")
-                    if !downloaded {
-                        self?.startDownloading()
-                        let download = try await self?.downloader.download(from: from, to: end, reciter: selectedReciter)
-                        guard let download else {
-                            logger.info("AudioBanner: couldn't create a download request")
-                            return
-                        }
-
-                        await self?.observe([download])
-
-                        for try await _ in download.progress { }
-
-                        logger.info("AudioBanner: download completed")
-                    }
-                }
+                try await self?.downloadIfNeeded(reciter: selectedReciter, from: from, to: end, streaming: streaming)
 
                 guard let self else {
                     return
@@ -351,11 +325,51 @@ public final class AudioBannerViewModel: ObservableObject {
                     repetitionDelay: repetitionDelay,
                     streaming: streaming
                 )
+                try Task.checkCancellation()
                 playingStarted()
             } catch {
+                // Newer playback or a cancelled download replaced this one.
+                guard !Task.isCancelled else {
+                    return
+                }
                 self?.playbackFailed(error)
             }
+        }.asCancellableTask()
+    }
+
+    /// Downloads what playback needs, showing its progress. Throws if the download fails or the task is cancelled.
+    private func downloadIfNeeded(reciter: Reciter, from: AyahNumber, to end: AyahNumber, streaming: Bool) async throws {
+        let download: DownloadBatchResponse
+        if streaming {
+            // For gapless streaming, the timing database must still be available locally.
+            guard case .gapless = reciter.audioType else {
+                return
+            }
+            let dbReady = downloader.databaseDownloaded(reciter: reciter)
+            logger.info("AudioBanner: streaming gapless – database ready? \(dbReady)")
+            guard !dbReady else {
+                return
+            }
+            playingState = .downloading(progress: 0)
+            download = try await downloader.downloadDatabase(reciter: reciter)
+        } else {
+            let downloaded = await downloader.downloaded(reciter: reciter, from: from, to: end)
+            try Task.checkCancellation()
+            logger.info("AudioBanner: reciter downloaded? \(downloaded)")
+            guard !downloaded else {
+                return
+            }
+            startDownloading()
+            download = try await downloader.download(from: from, to: end, reciter: reciter)
         }
+
+        await showProgress(of: [download])
+        // A cancelled task ends the progress early, without an error.
+        try Task.checkCancellation()
+        // Rethrows the download's failure.
+        for try await _ in download.progress { }
+        try Task.checkCancellation()
+        logger.info("AudioBanner: download completed")
     }
 
     private func togglePlayPause() {
@@ -392,24 +406,22 @@ public final class AudioBannerViewModel: ObservableObject {
 
     // MARK: - Downloading
 
-    private func observe(_ downloads: [DownloadBatchResponse]) async {
-        await updateDownloadProgress()
+    /// Shows the progress of `downloads` until they all end, successfully or not.
+    private func showProgress(of downloads: [DownloadBatchResponse]) async {
+        updateDownloadProgress(of: downloads)
         await withTaskGroup(of: Void.self) { group in
             for download in downloads {
                 group.addTask { [weak self] in
                     do {
                         for try await _ in download.progress {
-                            if let self {
-                                await updateDownloadProgress()
-                            }
+                            await self?.updateDownloadProgress(of: downloads)
                         }
                     } catch {
-                        // Ignore errors
+                        // The caller handles the failure.
                     }
                 }
             }
         }
-        playbackEnded()
     }
 
     // MARK: - Audio Interactor Delegate
@@ -464,15 +476,17 @@ public final class AudioBannerViewModel: ObservableObject {
         showToast(Toast(message, icon: Toast.Icon(.download)))
     }
 
-    private func updateDownloadProgress() async {
-        let downloads = await downloader.runningAudioDownloads()
+    private func updateDownloadProgress(of downloads: [DownloadBatchResponse]) {
+        // A replaced task can still receive progress.
+        guard !Task.isCancelled, !downloads.isEmpty else {
+            return
+        }
         let progress = downloads.map(\.currentProgress.progress).reduce(0, +)
         playingState = .downloading(progress: progress / Double(downloads.count))
     }
 
     private func playingStarted() {
         logger.info("AudioBanner: playing started")
-        cancellableTasks = []
         remoteCommandsHandler?.startListening()
         playingState = .playing
 
@@ -536,8 +550,9 @@ extension AudioBannerViewModel {
 
     func cancelDownload() async {
         logger.info("AudioBanner: cancel download tapped. State: \(playingState)")
-        await downloader.cancelAllAudioDownloads()
+        currentTask = nil
         playbackEnded()
+        await downloader.cancelAllAudioDownloads()
     }
 }
 
@@ -596,6 +611,8 @@ extension AudioBannerViewModel: ReciterListListener {
     public func onSelectedReciterChanged(to reciter: Reciter) {
         logger.info("AudioBanner: onSelectedReciterChanged to \(reciter.id)")
         selectReciter(reciter)
+        // Don't start the previous reciter once its download completes.
+        currentTask = nil
         playingState = .stopped
     }
 }

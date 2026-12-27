@@ -123,6 +123,8 @@ public class QuranAudioPlayer {
         audioRequest = audioRequest.withVerseDelay(verseDelay)
         audioRequest = audioRequest.withRepetitionDelay(repetitionDelay)
         let request = audioRequest.getRequest()
+        // Preparing takes time, and newer playback may have replaced this one meanwhile.
+        try Task.checkCancellation()
         willPlay(request)
         self.audioRequest = audioRequest
         player.actions = newPlayerActions()
