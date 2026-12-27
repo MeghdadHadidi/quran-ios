@@ -137,6 +137,10 @@ private extension SearchViewModel {
     }
 
     var hasFailed: Bool {
-        if case .failed = searchState { true } else { false }
+        if case .failed = searchState {
+            true
+        } else {
+            false
+        }
     }
 }

@@ -217,14 +217,26 @@ private final class QueuingPlayerSpy: QueuingPlayer {
 
 private extension AudioBannerViewModel {
     var isPlaying: Bool {
-        if case .playing(paused: false, _) = audioBannerState { true } else { false }
+        if case .playing(paused: false, _) = audioBannerState {
+            true
+        } else {
+            false
+        }
     }
 
     var isDownloading: Bool {
-        if case .downloading = audioBannerState { true } else { false }
+        if case .downloading = audioBannerState {
+            true
+        } else {
+            false
+        }
     }
 
     var isStopped: Bool {
-        if case .readyToPlay = audioBannerState { true } else { false }
+        if case .readyToPlay = audioBannerState {
+            true
+        } else {
+            false
+        }
     }
 }
