@@ -124,6 +124,25 @@ class DatabaseConnectionTests: XCTestCase {
         XCTAssertFalse(testURL.isReachable)
     }
 
+    func test_inaccessibleFileIsKept() async throws {
+        var connection: DatabaseConnection? = DatabaseConnection(url: testURL, readonly: false)
+        try await connection?.insertNames()
+        connection = nil
+        try setPermissions(0o000)
+
+        do {
+            _ = try await DatabaseConnection(url: testURL, readonly: false).readNames()
+            XCTFail("Expected an error")
+        } catch {
+            guard case .badFile? = error as? SQLitePersistence.PersistenceError else { return XCTFail("\(error)") }
+        }
+
+        // The database opens again, with its content, once the file is accessible.
+        try setPermissions(0o644)
+        let names = try await DatabaseConnection(url: testURL, readonly: false).readNames()
+        XCTAssertEqual(names, ["Alice"])
+    }
+
     func test_persistenceErrorThrownWhileReadingIsKept() async throws {
         let connection = DatabaseConnection(url: testURL, readonly: false)
         try await connection.createNamesTable()
@@ -140,6 +159,10 @@ class DatabaseConnectionTests: XCTestCase {
     // MARK: Private
 
     private var testURL: URL!
+
+    private func setPermissions(_ permissions: Int) throws {
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: testURL.path)
+    }
 }
 
 private extension DatabaseConnection {

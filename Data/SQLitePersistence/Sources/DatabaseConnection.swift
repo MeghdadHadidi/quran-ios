@@ -160,17 +160,18 @@ public final class DatabaseConnection: Sendable {
 
 private extension PersistenceError {
     init(_ error: Error, databaseURL: URL) {
-        let dbFileIssueCodes: [ResultCode] = [
-            .SQLITE_PERM,
-            .SQLITE_NOTADB,
-            .SQLITE_CORRUPT,
-            .SQLITE_CANTOPEN,
-        ]
+        // The file's content is damaged, as when a download completes with an error.
+        let damagedFileCodes: [ResultCode] = [.SQLITE_NOTADB, .SQLITE_CORRUPT]
+        // The file can't be reached, maybe only for now, as while the device is locked. Its content may be intact.
+        let inaccessibleFileCodes: [ResultCode] = [.SQLITE_PERM, .SQLITE_CANTOPEN]
 
         if let error = error as? PersistenceError {
             self = error
-        } else if let error = error as? DatabaseError, dbFileIssueCodes.contains(error.extendedResultCode) {
-            // remove the db file as sometimes, the download is completed with error.
+        } else if let error = error as? DatabaseError, inaccessibleFileCodes.contains(error.resultCode) {
+            logger.error("Cannot access database file. Error: \(error).")
+            self = PersistenceError.badFile(error)
+        } else if let error = error as? DatabaseError, damagedFileCodes.contains(error.extendedResultCode) {
+            // Remove the file so it can be downloaded or created again.
             try? FileManager.default.removeItem(at: databaseURL)
             logger.error("Bad file error while executing query. Error: \(error).")
             self = PersistenceError.badFile(error)
