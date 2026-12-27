@@ -15,6 +15,7 @@ enum SearchUIState {
 enum SearchState {
     case searching
     case searchResult(_ results: [SearchResults])
+    case failed
 }
 
 enum KeyboardState {

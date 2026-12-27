@@ -7,6 +7,7 @@
 
 import Analytics
 import Combine
+import Crashing
 import Dispatch
 import NoorUI
 import QuranKit
@@ -34,8 +35,6 @@ final class SearchViewModel: ObservableObject {
     }
 
     // MARK: Internal
-
-    @Published var error: Error? = nil
 
     @Published var searchState = SearchState.searching
 
@@ -155,9 +154,10 @@ final class SearchViewModel: ObservableObject {
                         searchResultsTerm = term
                         searchState = .searchResult(results)
                     case .failure(let error):
-                        searchResultsTerm = term
-                        self.error = error
-                        searchState = .searchResult([])
+                        crasher.recordError(error, reason: "Failed to search")
+                        // Searching for the same term again retries it.
+                        searchResultsTerm = nil
+                        searchState = .failed
                     }
                 }
             }

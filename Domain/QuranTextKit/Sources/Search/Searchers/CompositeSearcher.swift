@@ -93,8 +93,16 @@ public struct CompositeSearcher {
             .flatMap { $0 }
             .filter { !$0.items.isEmpty } // Remove empty search results
         if shouldPerformTranslationSearch(simpleSearchResults: results, term: term.compactQuery) {
-            results += try await translationsSearcher.search(for: term, quran: quran)
-                .filter { !$0.items.isEmpty } // Remove empty search results
+            do {
+                results += try await translationsSearcher.search(for: term, quran: quran)
+                    .filter { !$0.items.isEmpty } // Remove empty search results
+            } catch {
+                try Task.checkCancellation()
+                // Keep the Quran and sura matches when no translation can be searched.
+                if results.isEmpty {
+                    throw error
+                }
+            }
         }
 
         return groupedResults(results)

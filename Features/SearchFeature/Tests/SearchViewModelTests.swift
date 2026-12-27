@@ -69,16 +69,37 @@ final class SearchViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.events.filter { $0.value.contains(term) }, [])
     }
 
+    func test_search_retriesTheSameTermAfterAFailure() async throws {
+        let term = "الرحمن"
+        let quranFileURL = databasesURL.appendingPathComponent("quran.db")
+        let sut = makeSUT(quranFileURL: quranFileURL)
+        let task = Task { await sut.start() }
+        defer { task.cancel() }
+        await settle()
+
+        // The Quran text file is missing.
+        sut.search(for: term)
+        await waitUntil { sut.hasFailed }
+        try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
+        sut.search(for: term)
+
+        await waitUntil { sut.searchResults != nil }
+        XCTAssertEqual(sut.searchResults?.isEmpty, false)
+    }
+
     // MARK: Private
 
     private var databasesURL: URL!
 
-    private func makeSUT(analytics: AnalyticsLibrarySpy = AnalyticsLibrarySpy()) -> SearchViewModel {
+    private func makeSUT(
+        analytics: AnalyticsLibrarySpy = AnalyticsLibrarySpy(),
+        quranFileURL: URL = QuranResources.quranUthmaniV2Database
+    ) -> SearchViewModel {
         SearchViewModel(
             analytics: analytics,
             searchService: CompositeSearcher(
                 databasesURL: databasesURL,
-                quranFileURL: QuranResources.quranUthmaniV2Database
+                quranFileURL: quranFileURL
             ),
             navigateTo: { _ in }
         )
@@ -110,8 +131,12 @@ final class SearchViewModelTests: XCTestCase {
 private extension SearchViewModel {
     var searchResults: [SearchResults]? {
         switch searchState {
-        case .searching: nil
+        case .searching, .failed: nil
         case .searchResult(let results): results
         }
+    }
+
+    var hasFailed: Bool {
+        if case .failed = searchState { true } else { false }
     }
 }
