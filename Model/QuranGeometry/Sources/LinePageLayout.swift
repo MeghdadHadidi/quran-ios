@@ -89,6 +89,7 @@ public struct LinePageLayout: Sendable {
         sidelineFrame: CGRect?,
         lineFrames: [LinePageLineFrame],
         highlightRects: [LinePageHighlightRect],
+        verseRects: [LinePageHighlightRect],
         ayahMarkerPlacements: [LinePageAyahMarkerPlacement],
         suraHeaderPlacements: [LinePageSuraHeaderPlacement],
         sidelinePlacements: [LinePageSidelinePlacement],
@@ -104,6 +105,7 @@ public struct LinePageLayout: Sendable {
         self.sidelineFrame = sidelineFrame
         self.lineFrames = lineFrames
         self.highlightRects = highlightRects
+        self.verseRects = verseRects
         self.ayahMarkerPlacements = ayahMarkerPlacements
         self.suraHeaderPlacements = suraHeaderPlacements
         self.sidelinePlacements = sidelinePlacements
@@ -122,6 +124,8 @@ public struct LinePageLayout: Sendable {
     public let sidelineFrame: CGRect?
     public let lineFrames: [LinePageLineFrame]
     public let highlightRects: [LinePageHighlightRect]
+    /// Where every verse of the page is, highlighted or not, with a rect for each of its lines.
+    public let verseRects: [LinePageHighlightRect]
     public let ayahMarkerPlacements: [LinePageAyahMarkerPlacement]
     public let suraHeaderPlacements: [LinePageSuraHeaderPlacement]
     public let sidelinePlacements: [LinePageSidelinePlacement]

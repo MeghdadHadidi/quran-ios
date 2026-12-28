@@ -96,6 +96,12 @@ public struct LinePageGeometryEngine {
             in: pageFrame,
             data: input.data
         )
+        let verseRects = self.highlightRects(
+            for: Set(input.data.highlightSpans.map(\.ayah)),
+            spans: input.data.highlightSpans,
+            in: pageFrame,
+            data: input.data
+        )
         let ayahMarkerPlacements = ayahMarkerPlacements(
             markers: input.data.ayahMarkers,
             in: pageFrame,
@@ -132,6 +138,7 @@ public struct LinePageGeometryEngine {
             sidelineFrame: sidelineFrame,
             lineFrames: lineFrames,
             highlightRects: highlightRects,
+            verseRects: verseRects,
             ayahMarkerPlacements: ayahMarkerPlacements,
             suraHeaderPlacements: suraHeaderPlacements,
             sidelinePlacements: sidelinePlacements,

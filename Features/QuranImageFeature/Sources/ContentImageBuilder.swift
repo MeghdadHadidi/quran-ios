@@ -16,6 +16,7 @@ import ReadingService
 import SwiftUI
 import UIKit
 import Utilities
+import VerseTextPersistence
 import VLogging
 
 @MainActor
@@ -36,13 +37,15 @@ public struct ContentImageBuilder {
         onPageReadingBookmarkTap: @escaping (CGRect) -> Void
     ) -> some View {
         let reading = ReadingPreferences.shared.reading
+        let textForAyahs = Self.buildAyahTextLoader(container: container)
         if reading.usesLinePages {
             let linePageAssetService = Self.buildLinePageAssetService(reading: reading, container: container)
             let viewModel = ContentLineViewModel(
                 reading: reading,
                 page: page,
                 linePageAssetService: linePageAssetService,
-                overlayService: overlayService
+                overlayService: overlayService,
+                textForAyahs: textForAyahs
             )
             ContentLineView(
                 viewModel: viewModel,
@@ -55,7 +58,8 @@ public struct ContentImageBuilder {
                 reading: reading,
                 page: page,
                 imageDataService: imageService,
-                overlayService: overlayService
+                overlayService: overlayService,
+                textForAyahs: textForAyahs
             )
             ContentImageView(
                 viewModel: viewModel,
@@ -86,6 +90,15 @@ public struct ContentImageBuilder {
             quran: reading.quran,
             ayahMarkerURL: container.remoteResources?.resource(for: reading)?.ayahMarkerURL
         )
+    }
+
+    static func buildAyahTextLoader(
+        container: AppDependencies
+    ) -> ([AyahNumber]) async throws -> [AyahNumber: String] {
+        let persistence = GRDBQuranVerseTextPersistence(fileURL: container.quranUthmaniV2Database)
+        return { ayahs in
+            try await persistence.textForVerses(ayahs).mapValues(\.text)
+        }
     }
 
     static func readingDirectory(_ reading: Reading, container: AppDependencies) -> URL {

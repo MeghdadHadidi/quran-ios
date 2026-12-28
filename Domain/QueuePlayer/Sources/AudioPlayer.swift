@@ -34,9 +34,19 @@ class AudioPlayer {
 
     func onAudioInterruption(type: AudioInterruptionType) {
         switch type {
-        case .began: pause()
-        case .endedShouldResume: resume()
-        case .endedShouldNotResume: break
+        case .began:
+            // A second interruption can begin before the first one ends, when it has already paused playback.
+            let wasInterrupted = isPausedByInterruption
+            let wasPaused = isPaused
+            pause()
+            isPausedByInterruption = wasInterrupted || !wasPaused
+        case .endedShouldResume:
+            // Playback paused by the user, before or during the interruption, stays paused.
+            if isPausedByInterruption {
+                resume()
+            }
+        case .endedShouldNotResume:
+            isPausedByInterruption = false
         }
     }
 
@@ -48,6 +58,7 @@ class AudioPlayer {
 
     func resume() {
         isPaused = false
+        isPausedByInterruption = false
         // Keep the player paused through the rest of the delay; the next frame plays after it.
         if isDelaying {
             startVerseDelayCountdown()
@@ -64,6 +75,7 @@ class AudioPlayer {
 
     func pause() {
         isPaused = true
+        isPausedByInterruption = false
         if isDelaying {
             // `rateChanged` ignores the player during a delay, so report the pause here.
             actions?.playbackRateChanged(0)
@@ -129,6 +141,9 @@ class AudioPlayer {
 
     // True while paused by `pause()`, so a frame-end timer scheduled meanwhile starts paused.
     private var isPaused = false
+
+    // True while paused only by an audio interruption, such as a phone call, which resumes playback when it ends.
+    private var isPausedByInterruption = false
 
     // True while the frame ends with its file and the file's duration is still loading.
     private var isWaitingForDuration = false
@@ -218,6 +233,7 @@ class AudioPlayer {
     /// Plays the current frame without scheduling its end; callers wait for the frame end themselves.
     private func startPlayback() {
         isPaused = false
+        isPausedByInterruption = false
         player.play(rate: playbackRate)
     }
 

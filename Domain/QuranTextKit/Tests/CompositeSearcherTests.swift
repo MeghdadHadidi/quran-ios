@@ -153,6 +153,46 @@ class CompositeSearcherTests: XCTestCase {
         XCTAssertTrue(results.map(\.text).allSatisfy(\.isPlainText))
     }
 
+    func testUnreadableTranslationDoesNotHideOtherTranslationsResults() async throws {
+        let term = "All"
+        let expected = try await searcher.search(for: term, quran: quran)
+            .filter { $0.source.translationId != TestData.khanTranslation.id }
+        XCTAssertTrue(expected.contains { $0.source.translationId == TestData.sahihTranslation.id })
+        let sut = try makeSearcher(unreadable: [TestData.khanTranslation])
+
+        let results = try await sut.search(for: term, quran: quran)
+
+        XCTAssertEqual(results, expected)
+    }
+
+    func testUnreadableTranslationDoesNotHideOtherTranslationsAutocompletions() async throws {
+        let sut = try makeSearcher(unreadable: [TestData.khanTranslation])
+
+        let autocompletions = await sut.autocomplete(term: "All", quran: quran)
+
+        // Includes the typed term, which is always suggested.
+        XCTAssertGreaterThan(autocompletions.count, 1)
+    }
+
+    func testUnreadableTranslationsDoNotHideSuraResults() async throws {
+        let sut = try makeSearcher(unreadable: translations)
+
+        let results = try await sut.search(for: "Al-Ahzab", quran: quran)
+
+        XCTAssertEqual(results.map(\.source), [.quran])
+    }
+
+    func testSearchFailsWhenNothingMatchesAndNoTranslationIsReadable() async throws {
+        let sut = try makeSearcher(unreadable: translations)
+
+        do {
+            let results = try await sut.search(for: "hunain", quran: quran)
+            XCTFail("Expected an error, got \(results)")
+        } catch {
+            // Expected.
+        }
+    }
+
     func test_autocomplete_allSuras_prefixed() async {
         await enumerateAllSuras { sura, language in
             // Autocomplete sura name unchanged.
@@ -194,6 +234,26 @@ class CompositeSearcherTests: XCTestCase {
         TestData.khanTranslation,
         TestData.sahihTranslation,
     ]
+
+    /// A searcher whose `unreadable` translations have corrupt files.
+    private func makeSearcher(unreadable: [Translation]) throws -> CompositeSearcher {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        for translation in unreadable {
+            try Data("corrupt".utf8).write(to: directory.appendingPathComponent(translation.fileName))
+        }
+        return CompositeSearcher(
+            quranVerseTextPersistence: GRDBQuranVerseTextPersistence(mode: .arabic, fileURL: TestData.quranTextURL),
+            localTranslationRetriever: localTranslationsFake.retriever,
+            versePersistenceBuilder: { translation in
+                guard unreadable.contains(where: { $0.id == translation.id }) else {
+                    return TestData.translationsPersistenceBuilder(translation)
+                }
+                return GRDBTranslationVerseTextPersistence(fileURL: directory.appendingPathComponent(translation.fileName))
+            }
+        )
+    }
 
     private func autocompleteNumber(_ number: String) async {
         let result = await searcher.autocomplete(term: number, quran: quran)
@@ -242,5 +302,14 @@ private extension SearchText {
             return true
         }
         return false
+    }
+}
+
+private extension SearchResults.Source {
+    var translationId: Translation.ID? {
+        switch self {
+        case .quran: nil
+        case .translation(let translation): translation.id
+        }
     }
 }

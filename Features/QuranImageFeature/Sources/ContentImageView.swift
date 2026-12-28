@@ -23,6 +23,7 @@ struct ContentImageView: View {
             ContentImageViewBody(
                 decorations: viewModel.decorations,
                 ayahReadingBookmarks: viewModel.ayahReadingBookmarks,
+                ayahTexts: viewModel.ayahTexts,
                 pageReadingBookmarks: viewModel.pageReadingBookmarks,
                 onAyahReadingBookmarkTap: onAyahReadingBookmarkTap,
                 onPageReadingBookmarkTap: onPageReadingBookmarkTap,
@@ -34,6 +35,11 @@ struct ContentImageView: View {
                 onScaleChange: { viewModel.scale = $0 },
                 onGlobalFrameChange: { viewModel.imageFrame = $0 }
             )
+        }
+        .overlay {
+            if viewModel.loadFailed {
+                LoadFailureView(retry: { Task { await viewModel.loadImagePage() } })
+            }
         }
         .geometryActions(
             PageGeometryActions(
@@ -47,12 +53,16 @@ struct ContentImageView: View {
         .task {
             await viewModel.loadImagePage()
         }
+        .task {
+            await viewModel.loadAyahTexts()
+        }
     }
 }
 
 private struct ContentImageViewBody: View {
     let decorations: ImageDecorations
     var ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]] = [:]
+    var ayahTexts: [AyahNumber: String] = [:]
     var pageReadingBookmarks: [ReadingBookmarkIndicator] = []
     var onAyahReadingBookmarkTap: (AyahNumber, CGPoint) -> Void = { _, _ in }
     var onPageReadingBookmarkTap: (CGRect) -> Void = { _ in }
@@ -67,7 +77,8 @@ private struct ContentImageViewBody: View {
     var body: some View {
         let content = AdaptiveImageScrollView(
             decorations: decorations,
-            ayahReadingBookmarks: ayahReadingBookmarks
+            ayahReadingBookmarks: ayahReadingBookmarks,
+            ayahTexts: ayahTexts
         ) {
             image
         } onAyahReadingBookmarkTap: {
