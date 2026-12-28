@@ -1,3 +1,4 @@
+import AnalyticsFake
 import AnnotationsService
 import AppDependenciesFake
 import FeaturesSupport
@@ -72,13 +73,13 @@ final class ReadingBookmarkBarMenuViewModelTests: XCTestCase {
     }
 
     func test_button_likelyReadingOnTheSpreadsOtherPage_offersRemovingIt() async throws {
-        try await service.addReadingBookmark(at: .page(page(21)), slot: .red)
+        try await service.setReadingBookmark(at: .page(page(21)), slot: .red)
 
         let sut = await makeLoadedSUT(pages: [page(20), page(21)])
 
         XCTAssertEqual(sut.buttonState, .available(.init(
             slot: .red,
-            title: l("button.remove"),
+            title: l("bookmarks.reading.clear"),
             name: nil,
             location: .here,
             showsNewBadge: false
@@ -86,16 +87,16 @@ final class ReadingBookmarkBarMenuViewModelTests: XCTestCase {
     }
 
     func test_button_readingOnThePagesOnScreen_isOfferedOverTheChosenReading() async throws {
-        try await service.addReadingBookmark(at: .page(page(10)), slot: .teal)
-        try await service.addReadingBookmark(at: .page(page(21)), slot: .orange)
-        likely.choose(.teal)
+        try await service.setReadingBookmark(at: .page(page(10)), slot: .teal)
+        try await service.setReadingBookmark(at: .page(page(21)), slot: .orange)
+        likely.use(.teal)
 
         let sut = await makeLoadedSUT(pages: [page(20), page(21)])
 
         XCTAssertEqual(sut.list.likelyBookmark?.slot, .orange)
         XCTAssertEqual(sut.buttonState, .available(.init(
             slot: .orange,
-            title: l("button.remove"),
+            title: l("bookmarks.reading.clear"),
             name: nil,
             location: .here,
             showsNewBadge: false
@@ -103,7 +104,7 @@ final class ReadingBookmarkBarMenuViewModelTests: XCTestCase {
     }
 
     func test_button_actsOnTheReadingItShowsAtThePagesOnScreenAndClosesThePopover() async throws {
-        try await service.addReadingBookmark(at: .page(page(21)), slot: .red)
+        try await service.setReadingBookmark(at: .page(page(21)), slot: .red)
         let stored = try await storedReadingBookmark(in: .red, service: service)
         let shown = try XCTUnwrap(stored)
         let sut = await makeLoadedSUT(pages: [page(20), page(21)])
@@ -151,7 +152,10 @@ final class ReadingBookmarkBarMenuViewModelTests: XCTestCase {
         let list = ReadingBookmarkMenuViewModel(
             service: service,
             actions: ReadingBookmarkActions(service: service, likely: likely),
-            target: .pages(pages[0], pages)
+            target: .pages(pages[0], pages),
+            analytics: AnalyticsLibrarySpy(),
+            add: { _, _ in },
+            undoFailed: { XCTFail("Undo failed: \($0)") }
         )
         return ReadingBookmarkBarMenuViewModel(
             list: list,
@@ -179,7 +183,9 @@ final class ReadingBookmarkBarMenuViewModelTests: XCTestCase {
             pages: pages,
             showsList: showsList,
             toggleLikely: { _, _ in true },
-            listShown: {}
+            listShown: {},
+            add: { _, _ in },
+            undoFailed: { _ in }
         )
     }
 

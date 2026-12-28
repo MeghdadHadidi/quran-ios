@@ -4,7 +4,6 @@
 "button.more" = "Тағы";
 "button.cancel" = "Болдырмау";
 "button.ok" = "OK";
-"button.remove" = "Жою";
 "button.retry" = "Қайталау";
 "button.undo" = "Болдырмау";
 /* VoiceOver label or value while something loads. */
@@ -98,6 +97,7 @@
 "setting.quran_account.sync_devices" = "Бетбелгілерді барлық құрылғыларда синхрондау";
 "setting.quran_account.custom_collections" = "Арнаулы жинақтарды синхрондап сақтау";
 "setting.quran_account.attach_notes" = "Аят жазбаларын синхрондап сақтау";
+"menu.mode" = "Оқу көрінісі";
 "menu.arabic" = "Арабша";
 "menu.translation" = "Аударма/Тәпсір";
 "menu.select_translation" = "Аудармаларды/Тәпсірді таңдау";
@@ -106,6 +106,9 @@
 "menu.fontSizeLetter" = "A";
 "menu.translationFontSize" = "Аударма өлшемі";
 "menu.arabicFontSize" = "Құран өлшемі";
+"menu.fontSize.smaller" = "Кішірек";
+"menu.fontSize.larger" = "Үлкенірек";
+"menu.fontSize.position" = "%2$d ішінен %1$d";
 "menu.twoPages" = "2 бет жанасып (альбомдық бетте)";
 "menu.verticalScrolling" = "Тік жылжыту";
 "menu.linePageDividers" = "Жол бөлгіштері";
@@ -226,7 +229,7 @@
 "bookmarks.collections.add" = "Жинақ қосу";
 "bookmarks.highlights" = "Бөлектеулер";
 "bookmarks.collections.favorites" = "Таңдаулылар";
-"bookmarks.collections.mine" = "Менің жинақтарым";
+"bookmarks.collections.mine" = "Бетбелгі жинақтары";
 "bookmarks.collections.new" = "Жаңа жинақ...";
 "bookmarks.collections.new.placeholder" = "Жинақ атауы";
 "bookmarks.collections.name.empty" = "Жинақ атауы бос болмауы керек.";
@@ -239,6 +242,10 @@
 "bookmarks.collections.delete.confirmation.message" = "Бұл жинақта бетбелгілер бар. Оны жойғыңыз келетініне сенімдісіз бе?";
 "bookmarks.collections.no-data.title" = "Әзірге жинақтар жоқ";
 "bookmarks.collections.no-data.text" = "Аяттарды тақырып, дұға немесе жаттау жоспары бойынша реттеу үшін жинақ жасаңыз.";
+"bookmarks.collections.search.placeholder.text" = "Жинақтарыңыздан іздеу";
+/* No collection matches the search. %@ is the search text. */
+"bookmarks.collections.search.no-results.title" = "\"%@\" сәйкес келетін жинақ жоқ";
+"bookmarks.collections.search.no-results.text" = "Басқа атауды қолданып көріңіз немесе жаңа жинақ жасаңыз.";
 "bookmarks.collections.ayahs.delete-hint" = "Бетбелгіні жою үшін оны сырғытыңыз.";
 /* Delete All confirmation on a collection's page. %@ is the collection's name. */
 "bookmarks.collections.ayahs.delete-all.confirmation" = "«%@» ішіндегі барлық аяттарды алып тастағыңыз келетініне сенімдісіз бе?";
@@ -257,8 +264,11 @@
 "notes.sync.no-data.title" = "Әзірге ескертпелер жоқ";
 "notes.sync.no-data.text" = "Оқу кезінде аятты басып тұрыңыз, содан кейін алғашқы ескертпеңізді жазу үшін «Ескертпе қосу» түймесін түртіңіз.";
 "notes.new" = "Жаңа жазба";
+"notes.ayah.no-data.text" = "Жазба жазу үшін «Жаңа жазба» түймесін түртіңіз.";
 "notes.delete-note.alert.title" = "Жазбаны жою";
 "notes.delete-note.alert.body" = "Бұл жазба жойылады.";
+"notes.delete-note.alert.permanent" = "Жойылғаннан кейін бұл жазбаны қалпына келтіру мүмкін емес.";
+"notes.deleted" = "Жазба жойылды";
 "notes.editor.edited" = "%@ өңделді";
 "notes.editor.delete" = "Жазбаны жою";
 "notes.editor.discard.title" = "Өзгерістерді тастау керек пе?";
@@ -282,7 +292,7 @@
 "ayah.menu.share-tile" = "Бөлісу";
 /* Ayah menu tile that opens the selected ayahs in the translation view, which also shows tafsirs. It labels a small tile, so keep it to one short word. */
 "ayah.menu.translation" = "Аударма";
-"ayah.menu.save-to-collection" = "Жинаққа сақтау...";
+"ayah.menu.save-to-collection" = "Бетбелгі жинағына сақтау...";
 "ayah.menu.play-end-juz" = "Пара соңына дейін";
 "ayah.menu.play-end-surah" = "Сүре соңына дейін";
 "ayah.menu.play-end-page" = "Бет соңына дейін";
@@ -301,11 +311,12 @@
 "ayah.menu.reading-bookmark.single-ayah-only" = "Бір аятты таңдаңыз";
 "ayah.menu.reading-bookmark.saved" = "Оқу бетбелгісі %@ жерінде сақталды";
 /* Subtitle of the toast shown the first time a reading bookmark is saved */
-"ayah.menu.reading-bookmark.saved.explanation" = "Оқыған сайын оны жылжытыңыз. Сізде үшеуі бар, әр оқу үшін біреуден.";
+"ayah.menu.reading-bookmark.saved.explanation" = "Оқыған сайын оны жылжытыңыз. Ол соңғы орныңызды сақтайды.";
 "ayah.menu.reading-bookmark.moved-to" = "Оқу бетбелгісі %@ жеріне жылжытылды";
 /* Subtitle of the toast shown the first time a reading bookmark is moved */
 "ayah.menu.reading-bookmark.moved.explanation" = "Оқу бетбелгілерін жаңасын қоспай, жылжытасыз. Аяттарды сақтау үшін оларды жинаққа сақтаңыз.";
-"ayah.menu.reading-bookmark.removed" = "%@ жеріндегі оқу бетбелгісі жойылды";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. */
+"ayah.menu.reading-bookmark.cleared" = "Оқу бетбелгісі алып тасталды";
 /* Badge on the ayah menu's Reading Bookmark row. */
 "ayah.menu.reading-bookmark.new" = "Жаңа";
 /* VoiceOver label for a reading bookmark on an ayah, also read first in the VoiceOver value of the Ayah menu's reading bookmark button. %1$@ is "ayah.menu.reading-bookmark.title" and %2$@ is the bookmark's name, or its color when it has none, such as "Teal" */
@@ -319,7 +330,6 @@
 "highlight.color.teal" = "Көкшіл жасыл";
 "highlight.color.orange" = "Қызғылт сары";
 /* Selector UI */
-"reading.selector.selectMushaf.short" = "Таңдау";
 "reading.selector.selectMushaf.long" = "Ағымдағы Мусхаф ретінде орнату";
 "reading.selector.title" = "Мусхафты таңдау";
 "reading.selector.group.uthmani" = "Османи";
@@ -414,22 +424,24 @@
 "bookmarks.reading.title" = "Оқу бетбелгілері";
 /* Button that collapses the additional reading bookmarks. */
 "bookmarks.reading.show-less" = "Азырақ көрсету";
-/* Reading bookmarks menu explanation below its title. */
-"bookmarks.reading.description" = "Әр оқу үшін біреуін пайдаланыңыз, мысалы, хатым немесе жаттау үшін.";
-/* Reading bookmarks menu heading above the explanation, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.title" = "Үш оқуға дейін орныңызды сақтаңыз";
-/* Subtitle of the suggested reading bookmark row, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.suggested" = "Алғашқы оқуыңызға ұсынылады";
+/* Reading bookmarks menu explanation below its title. "Each one" is a reading bookmark. A mushaf is a physical copy of the Quran. */
+"bookmarks.reading.description" = "Әрқайсысы бір орынды сақтайды, баспа Мусхафтағы бетбелгі сияқты. Қайта қойсаңыз, жаңа орынға жылжиды.";
 /* Reading bookmark row subtitle when the bookmark is at the current ayah or page. */
 "bookmarks.reading.saved-here" = "Осында сақталды";
 /* Reading bookmark row subtitle when the bookmark has no position. */
-"bookmarks.reading.not-placed" = "Әлі қойылмаған";
+"bookmarks.reading.not-placed" = "Қойылмаған";
+/* Title of the alert after tapping a reading bookmark in Bookmarks that has no place to open yet. Use the same word as "bookmarks.reading.not-placed". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.not-set-alert.title" = "%@ әлі қойылмаған";
+/* Message of the alert about a reading bookmark that has no place yet: how to give it one. The bookmark button is the ribbon at the top of the Quran page. */
+"bookmarks.reading.not-set-alert.message" = "Оқу кезінде орныңызды сақтау үшін бетбелгі түймесін түртіңіз.";
 /* Reading bookmark row subtitle with the bookmark's ayah or page. */
 "bookmarks.reading.location" = "%@ жерінде";
 /* Action that moves a reading bookmark to the current ayah or page. */
 "bookmarks.reading.move-here" = "Осында жылжыту";
 /* Button that places an unplaced reading bookmark at the current ayah or page. */
 "bookmarks.reading.set-here" = "Осында қою";
+/* Button that takes a reading bookmark off the current ayah or page but keeps its name. Don't use the word for "button.delete", which also removes the name. */
+"bookmarks.reading.clear" = "Алып тастау";
 /* A reading bookmark's name field, with the bookmark's color name: the rename alert's placeholder and a VoiceOver label. */
 "bookmarks.reading.name.accessibility-label" = "%@ бетбелгісінің атауы";
 /* Long-press menu action that opens the Quran at a reading bookmark. */
@@ -438,14 +450,60 @@
 "bookmarks.reading.set-named-here" = "Осында қою: %@";
 /* Action that moves a reading bookmark to the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
 "bookmarks.reading.move-named-here" = "Осында жылжыту: %@";
-/* Action that removes a reading bookmark from the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
-"bookmarks.reading.remove-named" = "Жою: %@";
+/* VoiceOver label for "bookmarks.reading.clear" that names the bookmark. Use the same word, not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.clear-named" = "Алып тастау: %@";
+/* VoiceOver hint for the reader's reading bookmark button when a tap places the bookmark, which isn't set yet. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.set-here.hint" = "Оны осы бетке қояды.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap moves the bookmark here from another page or ayah. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.move-here.hint" = "Оны осы бетке жылжытады.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap takes the bookmark off this page. Use the same word as "bookmarks.reading.clear", not the word for Delete. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.clear.hint" = "Оны осы беттен алып тастайды.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap changes nothing yet, but shows what can be done with the bookmark. "Its" is the reading bookmark's, which VoiceOver has just read. */
+"bookmarks.reading.choices.hint" = "Оның параметрлерін ашады.";
 /* Toast after saving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page. */
 "bookmarks.reading.named.saved" = "«%1$@» бетбелгісі %2$@ жерінде сақталды";
 /* Toast after moving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it moved to. */
 "bookmarks.reading.named.moved-to" = "«%1$@» бетбелгісі %2$@ жеріне жылжытылды";
-/* Toast after removing a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it was on. */
-"bookmarks.reading.named.removed" = "%2$@ жеріндегі «%1$@» бетбелгісі жойылды";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.cleared" = "«%@» бетбелгісі алып тасталды";
+/* Toast after deleting a reading bookmark, which removes its name and its place. Use the same word as "button.delete". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.deleted" = "«%@» бетбелгісі жойылды";
+/* Second line of the toast after clearing or deleting a reading bookmark: where the bookmark was. %@ is an ayah or a page, such as "Al-Kahf, Page 293". */
+"bookmarks.reading.toast.was-at" = "Соңғы орны: %@";
+/* Second line of the toast after moving a reading bookmark: where the bookmark was before. %@ is an ayah or a page, such as "Page 3". */
+"bookmarks.reading.toast.moved-from" = "Бұрынғы орны: %@";
+/* Error when bringing back a deleted reading bookmark whose color another one took meanwhile. */
+"bookmarks.reading.in-use" = "Бұл түсті басқа оқу бетбелгісі қолданып тұр.";
+/* Row below the reading bookmarks in use that opens a sheet to add another one. */
+"bookmarks.reading.new" = "Жаңа оқу бетбелгісі...";
+/* Title of the sheet that adds a reading bookmark. The same words as "bookmarks.reading.new", without the dots. */
+"bookmarks.reading.new.title" = "Жаңа оқу бетбелгісі";
+/* Placeholder of the field for the new reading bookmark's name. */
+"bookmarks.reading.new.name" = "Атауы";
+/* Button that creates the new reading bookmark and places it at the current ayah or page. Not the same as "bookmarks.reading.set-here", which places one that already exists. */
+"bookmarks.reading.new.add-here" = "Осында қосу";
+/* Button that creates the new reading bookmark without placing it anywhere yet. */
+"bookmarks.reading.new.add" = "Қосу";
+/* VoiceOver label for the new reading bookmark's color. VoiceOver then reads the color, such as "Red". */
+"bookmarks.reading.new.color" = "Түсі";
+/* Suggested name for a reading bookmark that keeps the place in the new ayahs someone is memorizing. */
+"bookmarks.reading.suggested-name.memorization" = "Жаттау";
+/* Suggested name for a reading bookmark that keeps the place in a khatmah: reading the whole Quran, from start to end. */
+"bookmarks.reading.suggested-name.khatmah" = "Хатым";
+/* Suggested name for a reading bookmark that keeps the place when going back over what someone has memorized. */
+"bookmarks.reading.suggested-name.review" = "Қайталау";
+/* Suggested name for a reading bookmark that keeps the place when following along with a reciter. */
+"bookmarks.reading.suggested-name.listening" = "Тыңдау";
+/* Suggested name for a reading bookmark that keeps the place when studying a tafsir, the Quran's explanation. */
+"bookmarks.reading.suggested-name.tafsir" = "Тәпсір";
+/* Title of the alert when someone who has three reading bookmarks tries to add another. */
+"bookmarks.reading.limit.title" = "Ең көбі үш оқу бетбелгісі";
+/* Message of the alert when someone has three reading bookmarks. It names what they can use as often as they like: "bookmarks.highlights" and "bookmarks.collections". */
+"bookmarks.reading.limit.message" = "Бөлектеулер мен жинақтарға шектеу жоқ.";
+/* The same alert in Bookmarks, where no ayah is selected: "bookmarks.reading.limit.message", then where to find both. "Hold" is a long press on an ayah of the Quran page. */
+"bookmarks.reading.limit.message-outside-reader" = "Бөлектеулер мен жинақтарға шектеу жоқ. Оларды пайдалану үшін оқу кезінде аятты басып тұрыңыз.";
+/* Button in the alert when someone has three reading bookmarks. It opens the ayah's menu, where they can highlight it. */
+"bookmarks.reading.limit.highlight" = "Аятты бөлектеу...";
 /* VoiceOver state when the additional reading bookmarks are visible. */
 "accessibility.expanded" = "Жайылған";
 /* VoiceOver state when the additional reading bookmarks are hidden. */

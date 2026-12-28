@@ -25,6 +25,8 @@ public struct VerseOverlays: Equatable {
     public var dimsOtherAyahs = false
     public var collectionVerses: Set<AyahNumber> = []
     public var readingBookmarks: [PlacedReadingBookmark] = []
+    /// The placed reading bookmark when no other is in use or was just cleared.
+    public var onlyReadingBookmark: ReadingBookmarkSlot?
 
     public var pointedWord: Word?
 
@@ -64,7 +66,7 @@ extension VerseOverlays {
         overlays.pointedWord = pointedWord.flatMap { $0.verse.mayBeOn(page) ? $0 : nil }
         overlays.collectionVerses = collectionVerses.filter { $0.mayBeOn(page) }
         overlays.readingBookmarks = readingBookmarks.filter { bookmark in
-            switch bookmark.placement {
+            switch bookmark.place {
             case .ayah(let ayah): ayah.mayBeOn(page)
             case .page(let bookmarkedPage): bookmarkedPage == page
             }
@@ -91,7 +93,7 @@ extension VerseOverlays {
     public var readingBookmarksByVerse: [AyahNumber: [ReadingBookmarkIndicator]] {
         var bookmarksByVerse: [AyahNumber: [PlacedReadingBookmark]] = [:]
         for bookmark in readingBookmarks {
-            if case .ayah(let ayah) = bookmark.placement {
+            if case .ayah(let ayah) = bookmark.place {
                 bookmarksByVerse[ayah, default: []].append(bookmark)
             }
         }
@@ -100,7 +102,12 @@ extension VerseOverlays {
 
     /// The reading bookmarks placed on `page` itself, in `ReadingBookmarkSlot.allCases` order.
     public func pageReadingBookmarks(on page: Page) -> [ReadingBookmarkIndicator] {
-        Self.ordered(readingBookmarks.filter { $0.placement == .page(page) })
+        Self.ordered(readingBookmarks.filter { $0.place == .page(page) })
+    }
+
+    /// Nil when a tap on `page`'s ribbon opens the list instead.
+    public func readingBookmarkClearedByTap(on page: Page) -> PlacedReadingBookmark? {
+        readingBookmarks.first { $0.slot == onlyReadingBookmark && $0.place == .page(page) }
     }
 
     /// One bookmark per slot, in `ReadingBookmarkSlot.allCases` order.

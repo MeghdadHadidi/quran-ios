@@ -8,13 +8,21 @@ final class ReaderBarReadingBookmarkAnalyticsTests: XCTestCase {
 
         analytics.readerBarReadingBookmark(.setHere)
         analytics.readerBarReadingBookmark(.moveHere)
-        analytics.readerBarReadingBookmark(.remove)
+        analytics.readerBarReadingBookmark(.clear)
 
         XCTAssertEqual(analytics.events, [
             .init(name: "ReaderBarReadingBookmark", value: "SetHere"),
             .init(name: "ReaderBarReadingBookmark", value: "MoveHere"),
-            .init(name: "ReaderBarReadingBookmark", value: "Remove"),
+            .init(name: "ReaderBarReadingBookmark", value: "Clear"),
         ])
+    }
+
+    func test_readerPageReadingBookmark_isItsOwnEvent() {
+        let analytics = AnalyticsLibrarySpy()
+
+        analytics.readerPageReadingBookmark(.clear)
+
+        XCTAssertEqual(analytics.events, [.init(name: "ReaderPageReadingBookmark", value: "Clear")])
     }
 
     func test_readerBarReadingBookmarksList_logsHowTheListOpened() {

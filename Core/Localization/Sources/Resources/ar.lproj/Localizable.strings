@@ -4,7 +4,6 @@
 "button.more" = "المزيد";
 "button.cancel" = "إلغاء";
 "button.ok" = "موافق";
-"button.remove" = "احذف";
 "button.retry" = "أعد المحاولة";
 "button.undo" = "تراجع";
 /* VoiceOver label or value while something loads. */
@@ -20,7 +19,7 @@
 "error.message.general" = "عفوا. حدث خطأ، حاول مرة اخرى.";
 "error.message.no_disk_space" = "لا توجد مساحة كافيه في ذاكرة الهاتف لحفظ التنزيلات.";
 "error.storage-full.title" = "لا توجد مساحة تخزين كافية";
-"error.storage-full.message" = "لا يمكن لتطبيق قرآن فتح الإشارات المرجعية والملاحظات لأن مساحة التخزين في جهازك ممتلئة. أفرغ بعض المساحة، ثم أعد المحاولة.";
+"error.storage-full.message" = "لا يمكن لتطبيق قرآن فتح المرجعيات والملاحظات لأن مساحة التخزين في جهازك ممتلئة. أفرغ بعض المساحة، ثم أعد المحاولة.";
 "ayah" = "آية";
 "surah" = "السورة";
 /* Metadata: Translated by AI; human review required. */
@@ -100,10 +99,11 @@
 "setting.quran_account.profile" = "إدارة الحساب";
 "setting.quran_account.sign_out" = "تسجيل الخروج";
 "setting.quran_account.sign_out.confirmation.title" = "تسجيل الخروج من Quran.com؟";
-"setting.quran_account.sign_out.confirmation.message" = "تمت مزامنة كل شيء مع Quran.com. ستُزال علاماتك المرجعية ومجموعاتك وملاحظاتك من هذا الجهاز، وتعود عند تسجيل الدخول مرة أخرى.";
-"setting.quran_account.sync_devices" = "مزامنة العلامات عبر جميع الأجهزة";
+"setting.quran_account.sign_out.confirmation.message" = "تمت مزامنة كل شيء مع Quran.com. ستُزال مرجعياتك ومجموعاتك وملاحظاتك من هذا الجهاز، وتعود عند تسجيل الدخول مرة أخرى.";
+"setting.quran_account.sync_devices" = "مزامنة المرجعيات عبر جميع الأجهزة";
 "setting.quran_account.custom_collections" = "إبقاء مجموعاتك المخصصة متزامنة";
 "setting.quran_account.attach_notes" = "إبقاء ملاحظات الآيات متزامنة";
+"menu.mode" = "وضع القراءة";
 "menu.arabic" = "عربي";
 "menu.translation" = "التفاسير والتراجم";
 "menu.select_translation" = "اختر التفاسير والتراجم";
@@ -112,6 +112,9 @@
 "menu.fontSizeLetter" = "أ";
 "menu.translationFontSize" = "حجم خط تفسير";
 "menu.arabicFontSize" = "حجم خط القرآن";
+"menu.fontSize.smaller" = "أصغر";
+"menu.fontSize.larger" = "أكبر";
+"menu.fontSize.position" = "%1$d من %2$d";
 "menu.twoPages" = "عرض صفحتين في الوضع الأفقي";
 "menu.verticalScrolling" = "تمرير رأسي";
 "menu.linePageDividers" = "فواصل الأسطر";
@@ -225,14 +228,14 @@
 "audio.repeat.verses-range" = "تشغيل مجموعة الآيات:";
 /* The repeat count that repeats until playback stops. */
 "audio.repeat.loop" = "لانهائي";
-"bookmarks.no-data.title" = "إضافة الإشارات المرجعية...";
-"bookmarks.no-data.text" = "عندما تقرأ القرآن، اضغط على زر الإشارة المرجعية لإضافة الصفحة.";
+"bookmarks.no-data.title" = "إضافة المرجعيات...";
+"bookmarks.no-data.text" = "عندما تقرأ القرآن، اضغط على زر العلامة المرجعية لإضافة الصفحة.";
 "bookmarks.delete-all" = "حذف الكل";
 "bookmarks.collections" = "المجموعات";
 "bookmarks.collections.add" = "إضافة مجموعة";
 "bookmarks.highlights" = "التحديدات";
 "bookmarks.collections.favorites" = "المفضلة";
-"bookmarks.collections.mine" = "مجموعاتي";
+"bookmarks.collections.mine" = "مجموعات المرجعيات";
 "bookmarks.collections.new" = "مجموعة جديدة...";
 "bookmarks.collections.new.placeholder" = "اسم المجموعة";
 "bookmarks.collections.name.empty" = "لا يمكن أن يكون اسم المجموعة فارغًا.";
@@ -242,10 +245,14 @@
 "bookmarks.collections.read-only" = "لا يمكن إعادة تسمية هذه المجموعة أو حذفها.";
 "bookmarks.collections.rename" = "إعادة التسمية";
 "bookmarks.collections.delete.confirmation.title" = "هل تريد حذف المجموعة؟";
-"bookmarks.collections.delete.confirmation.message" = "تحتوي هذه المجموعة على إشارات مرجعية. هل أنت متأكد من رغبتك في حذفها؟";
+"bookmarks.collections.delete.confirmation.message" = "تحتوي هذه المجموعة على مرجعيات. هل أنت متأكد من رغبتك في حذفها؟";
 "bookmarks.collections.no-data.title" = "لا توجد مجموعات حتى الآن";
 "bookmarks.collections.no-data.text" = "أنشئ مجموعة لتنظيم الآيات حسب الموضوع أو الدعاء أو خطة الحفظ.";
-"bookmarks.collections.ayahs.delete-hint" = "اسحب الإشارة المرجعية لحذفها.";
+"bookmarks.collections.search.placeholder.text" = "ابحث في مجموعاتك";
+/* No collection matches the search. %@ is the search text. */
+"bookmarks.collections.search.no-results.title" = "لا توجد مجموعات تطابق \"%@\"";
+"bookmarks.collections.search.no-results.text" = "جرب اسمًا مختلفًا أو أنشئ مجموعة جديدة.";
+"bookmarks.collections.ayahs.delete-hint" = "اسحب العلامة المرجعية لحذفها.";
 /* Delete All confirmation on a collection's page. %@ is the collection's name. */
 "bookmarks.collections.ayahs.delete-all.confirmation" = "هل أنت متأكد من رغبتك في إزالة جميع الآيات من “%@”؟";
 /* Delete All confirmation on a highlight color's page. %@ is the color's name as shown on the page, such as Green. */
@@ -256,7 +263,7 @@
 // Sort choice on a highlight color's or collection's page: ayahs in the order they appear in the Quran.
 "bookmarks.collections.ayahs.sort.quran-order" = "ترتيب المصحف";
 "bookmarks.collections.ayahs.no-data.title" = "لا توجد أي مرجعيات";
-"bookmarks.collections.ayahs.no-data.text" = "ستظهر هنا الآيات التي تضيف لها إشارة مرجعية أثناء القراءة.";
+"bookmarks.collections.ayahs.no-data.text" = "ستظهر هنا الآيات التي تضيف لها علامة مرجعية أثناء القراءة.";
 "bookmarks.collections.ayahs.no-data.colored.text" = "ستظهر هنا الآيات التي تميّزها باللون %@ أثناء القراءة.";
 "bookmarks.editor.collection.unselected" = "غير محددة";
 "bookmarks.editor.collection.mixed" = "محددة جزئيًا";
@@ -265,8 +272,11 @@
 "notes.sync.no-data.title" = "لا توجد ملاحظات بعد";
 "notes.sync.no-data.text" = "اضغط مطولًا على آية أثناء القراءة، ثم اضغط على «اضف ملاحظة» لكتابة ملاحظتك الأولى.";
 "notes.new" = "ملاحظة جديدة";
+"notes.ayah.no-data.text" = "اضغط على «ملاحظة جديدة» لكتابة ملاحظة.";
 "notes.delete-note.alert.title" = "حذف الملاحظة";
 "notes.delete-note.alert.body" = "سيتم حذف هذه الملاحظة.";
+"notes.delete-note.alert.permanent" = "لا يمكن استعادة هذه الملاحظة بعد حذفها.";
+"notes.deleted" = "تم حذف الملاحظة";
 "notes.editor.edited" = "تم التعديل %@";
 "notes.editor.delete" = "حذف الملاحظة";
 "notes.editor.discard.title" = "تجاهل التغييرات؟";
@@ -290,7 +300,7 @@
 "ayah.menu.share-tile" = "مشاركة";
 /* Ayah menu tile that opens the selected ayahs in the translation view, which also shows tafsirs. It labels a small tile, so keep it to one short word. */
 "ayah.menu.translation" = "التفسير";
-"ayah.menu.save-to-collection" = "حفظ في مجموعة...";
+"ayah.menu.save-to-collection" = "حفظ في مجموعة مرجعيات...";
 "ayah.menu.play-end-juz" = "إلى نهاية الجزء";
 "ayah.menu.play-end-surah" = "إلى نهاية السورة";
 "ayah.menu.play-end-page" = "إلى نهاية الصفحة";
@@ -309,11 +319,12 @@
 "ayah.menu.reading-bookmark.single-ayah-only" = "حدد آية واحدة";
 "ayah.menu.reading-bookmark.saved" = "تم حفظ علامة موضع القراءة عند %@";
 /* Subtitle of the toast shown the first time a reading bookmark is saved */
-"ayah.menu.reading-bookmark.saved.explanation" = "انقلها كلما تقدّمت في القراءة. لديك ثلاث علامات، واحدة لكل ختمة أو حفظ.";
+"ayah.menu.reading-bookmark.saved.explanation" = "انقلها كلما تقدّمت في القراءة. تحفظ آخر موضع وصلت إليه.";
 "ayah.menu.reading-bookmark.moved-to" = "تم نقل علامة موضع القراءة إلى %@";
 /* Subtitle of the toast shown the first time a reading bookmark is moved */
 "ayah.menu.reading-bookmark.moved.explanation" = "علامات القراءة تتنقّل ولا تتراكم. للاحتفاظ بالآيات، أضفها إلى مجموعة.";
-"ayah.menu.reading-bookmark.removed" = "تمت إزالة علامة موضع القراءة من %@";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. */
+"ayah.menu.reading-bookmark.cleared" = "تم مسح علامة موضع القراءة";
 /* Badge on the ayah menu's Reading Bookmark row. */
 "ayah.menu.reading-bookmark.new" = "جديد";
 /* VoiceOver label for a reading bookmark on an ayah, also read first in the VoiceOver value of the Ayah menu's reading bookmark button. %1$@ is "ayah.menu.reading-bookmark.title" and %2$@ is the bookmark's name, or its color when it has none, such as "Teal" */
@@ -327,7 +338,6 @@
 "highlight.color.teal" = "أزرق مخضر";
 "highlight.color.orange" = "برتقالي";
 /* Selector UI */
-"reading.selector.selectMushaf.short" = "اختر";
 "reading.selector.selectMushaf.long" = "اختر هذا المصحف";
 "reading.selector.title" = "اختر المصحف";
 "reading.selector.group.uthmani" = "العثماني";
@@ -379,7 +389,7 @@
 "new.action" = "استمر";
 /* New app icon */
 "new.app_icon.title" = "أيقونتنا الجديدة هنا";
-"new.app_icon.body" = "يحمل تطبيق قرآن الآن العلامة المشتركة لعائلة من الأدوات المبنية حول كلام الله. علاماتك المرجعية وملاحظاتك وتقدّمك في مكانها كما تركتها تمامًا.";
+"new.app_icon.body" = "يحمل تطبيق قرآن الآن العلامة المشتركة لعائلة من الأدوات المبنية حول كلام الله. مرجعياتك وملاحظاتك وتقدّمك في مكانها كما تركتها تمامًا.";
 "new.app_icon.choose_another" = "اختر أيقونة أخرى";
 /* Reading layouts */
 "new.reading_layouts" = "مصاحف مدنية جديدة";
@@ -399,15 +409,15 @@
 /* Translation */
 "new.translation_update" = "تحديث الترجمة";
 "new.translation_update.details" = "* تم تصحيح الترجمة الروسية لكلمة «مصحف» - بفضل @pulatovpro.";
-"bookmarks.old-page-bookmarks" = "إشارات الصفحات المرجعية القديمة";
+"bookmarks.old-page-bookmarks" = "مرجعيات الصفحات القديمة";
 /* Header of the Old Page Bookmarks collection. */
-"bookmarks.old-page-bookmarks.explanation" = "حُفظت من إشارات الصفحات المرجعية. أصبحت كل صفحة الآن أول آية فيها.";
+"bookmarks.old-page-bookmarks.explanation" = "حُفظت من مرجعيات الصفحات. أصبحت كل صفحة الآن أول آية فيها.";
 /* Title of the Bookmarks card telling upgraders where their 3.0 page bookmarks went. */
-"bookmarks.old-page-bookmarks-tip.title" = "إشارات صفحاتك المرجعية هنا";
+"bookmarks.old-page-bookmarks-tip.title" = "مرجعيات صفحاتك هنا";
 /* Body of the Bookmarks card about 3.0 page bookmarks. %@ is the app version, such as 3.0. */
-"bookmarks.old-page-bookmarks-tip.text" = "أصبحت كل صفحة أضفت لها إشارة مرجعية في الإصدار %@ أولَ آية فيها، ضمن «إشارات الصفحات المرجعية القديمة». لتحتفظ بموضعك أثناء القراءة، استخدم علامات موضع القراءة.";
+"bookmarks.old-page-bookmarks-tip.text" = "أصبحت كل صفحة أضفت لها علامة مرجعية في الإصدار %@ أولَ آية فيها، ضمن «مرجعيات الصفحات القديمة». لتحتفظ بموضعك أثناء القراءة، استخدم علامات موضع القراءة.";
 /* Button on the Bookmarks card that opens the Old Page Bookmarks collection. */
-"bookmarks.old-page-bookmarks.open" = "فتح إشارات الصفحات المرجعية القديمة";
+"bookmarks.old-page-bookmarks.open" = "فتح مرجعيات الصفحات القديمة";
 "notes.minimum-length.alert.title" = "الملاحظة قصيرة جدًا";
 "notes.minimum-length.alert.body" = "يجب أن تكون الملاحظة %d أحرف على الأقل.";
 "notes.maximum-length.alert.title" = "الملاحظة طويلة جدًا";
@@ -422,22 +432,24 @@
 "bookmarks.reading.title" = "علامات موضع القراءة";
 /* Button that collapses the additional reading bookmarks. */
 "bookmarks.reading.show-less" = "عرض أقل";
-/* Reading bookmarks menu explanation below its title. */
-"bookmarks.reading.description" = "استخدم علامة لكل قراءة، مثل ختمتك أو حفظك.";
-/* Reading bookmarks menu heading above the explanation, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.title" = "علامة لكل قراءة، حتى ثلاث قراءات";
-/* Subtitle of the suggested reading bookmark row, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.suggested" = "اقتراحنا لقراءتك الأولى";
+/* Reading bookmarks menu explanation below its title. "Each one" is a reading bookmark. A mushaf is a physical copy of the Quran. */
+"bookmarks.reading.description" = "كل علامة تحفظ موضعًا واحدًا، كالعلامة في المصحف المطبوع. إذا وضعتها في موضع جديد انتقلت إليه.";
 /* Reading bookmark row subtitle when the bookmark is at the current ayah or page. */
 "bookmarks.reading.saved-here" = "محفوظ هنا";
 /* Reading bookmark row subtitle when the bookmark has no position. */
 "bookmarks.reading.not-placed" = "لم توضع بعد";
+/* Title of the alert after tapping a reading bookmark in Bookmarks that has no place to open yet. Use the same word as "bookmarks.reading.not-placed". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.not-set-alert.title" = "لم توضع علامة «%@» بعد";
+/* Message of the alert about a reading bookmark that has no place yet: how to give it one. The bookmark button is the ribbon at the top of the Quran page. */
+"bookmarks.reading.not-set-alert.message" = "أثناء القراءة، اضغط على زر العلامة المرجعية لحفظ موضعك.";
 /* Reading bookmark row subtitle with the bookmark's ayah or page. */
 "bookmarks.reading.location" = "عند %@";
 /* Action that moves a reading bookmark to the current ayah or page. */
 "bookmarks.reading.move-here" = "انقل إلى هنا";
 /* Button that places an unplaced reading bookmark at the current ayah or page. */
 "bookmarks.reading.set-here" = "ضع هنا";
+/* Button that takes a reading bookmark off the current ayah or page but keeps its name. Don't use the word for "button.delete", which also removes the name. */
+"bookmarks.reading.clear" = "امسح";
 /* A reading bookmark's name field, with the bookmark's color name: the rename alert's placeholder and a VoiceOver label. */
 "bookmarks.reading.name.accessibility-label" = "اسم العلامة %@";
 /* Long-press menu action that opens the Quran at a reading bookmark. */
@@ -446,14 +458,60 @@
 "bookmarks.reading.set-named-here" = "ضع %@ هنا";
 /* Action that moves a reading bookmark to the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
 "bookmarks.reading.move-named-here" = "انقل %@ إلى هنا";
-/* Action that removes a reading bookmark from the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
-"bookmarks.reading.remove-named" = "احذف %@";
+/* VoiceOver label for "bookmarks.reading.clear" that names the bookmark. Use the same word, not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.clear-named" = "امسح %@";
+/* VoiceOver hint for the reader's reading bookmark button when a tap places the bookmark, which isn't set yet. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.set-here.hint" = "يضعها في هذه الصفحة.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap moves the bookmark here from another page or ayah. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.move-here.hint" = "ينقلها إلى هذه الصفحة.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap takes the bookmark off this page. Use the same word as "bookmarks.reading.clear", not the word for Delete. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.clear.hint" = "يمسحها من هذه الصفحة.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap changes nothing yet, but shows what can be done with the bookmark. "Its" is the reading bookmark's, which VoiceOver has just read. */
+"bookmarks.reading.choices.hint" = "يفتح خياراتها.";
 /* Toast after saving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page. */
 "bookmarks.reading.named.saved" = "تم حفظ %1$@ عند %2$@";
 /* Toast after moving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it moved to. */
 "bookmarks.reading.named.moved-to" = "تم نقل %1$@ إلى %2$@";
-/* Toast after removing a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it was on. */
-"bookmarks.reading.named.removed" = "تمت إزالة %1$@ من %2$@";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.cleared" = "تم مسح %@";
+/* Toast after deleting a reading bookmark, which removes its name and its place. Use the same word as "button.delete". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.deleted" = "تم حذف %@";
+/* Second line of the toast after clearing or deleting a reading bookmark: where the bookmark was. %@ is an ayah or a page, such as "Al-Kahf, Page 293". */
+"bookmarks.reading.toast.was-at" = "كانت عند %@";
+/* Second line of the toast after moving a reading bookmark: where the bookmark was before. %@ is an ayah or a page, such as "Page 3". */
+"bookmarks.reading.toast.moved-from" = "من %@";
+/* Error when bringing back a deleted reading bookmark whose color another one took meanwhile. */
+"bookmarks.reading.in-use" = "تستخدم علامة موضع قراءة أخرى هذا اللون بالفعل.";
+/* Row below the reading bookmarks in use that opens a sheet to add another one. */
+"bookmarks.reading.new" = "علامة جديدة لموضع القراءة...";
+/* Title of the sheet that adds a reading bookmark. The same words as "bookmarks.reading.new", without the dots. */
+"bookmarks.reading.new.title" = "علامة جديدة لموضع القراءة";
+/* Placeholder of the field for the new reading bookmark's name. */
+"bookmarks.reading.new.name" = "الاسم";
+/* Button that creates the new reading bookmark and places it at the current ayah or page. Not the same as "bookmarks.reading.set-here", which places one that already exists. */
+"bookmarks.reading.new.add-here" = "أضف هنا";
+/* Button that creates the new reading bookmark without placing it anywhere yet. */
+"bookmarks.reading.new.add" = "إضافة";
+/* VoiceOver label for the new reading bookmark's color. VoiceOver then reads the color, such as "Red". */
+"bookmarks.reading.new.color" = "اللون";
+/* Suggested name for a reading bookmark that keeps the place in the new ayahs someone is memorizing. */
+"bookmarks.reading.suggested-name.memorization" = "الحفظ";
+/* Suggested name for a reading bookmark that keeps the place in a khatmah: reading the whole Quran, from start to end. */
+"bookmarks.reading.suggested-name.khatmah" = "الختمة";
+/* Suggested name for a reading bookmark that keeps the place when going back over what someone has memorized. */
+"bookmarks.reading.suggested-name.review" = "المراجعة";
+/* Suggested name for a reading bookmark that keeps the place when following along with a reciter. */
+"bookmarks.reading.suggested-name.listening" = "الاستماع";
+/* Suggested name for a reading bookmark that keeps the place when studying a tafsir, the Quran's explanation. */
+"bookmarks.reading.suggested-name.tafsir" = "التفسير";
+/* Title of the alert when someone who has three reading bookmarks tries to add another. */
+"bookmarks.reading.limit.title" = "ثلاث علامات قراءة كحد أقصى";
+/* Message of the alert when someone has three reading bookmarks. It names what they can use as often as they like: "bookmarks.highlights" and "bookmarks.collections". */
+"bookmarks.reading.limit.message" = "التحديدات والمجموعات بلا حد.";
+/* The same alert in Bookmarks, where no ayah is selected: "bookmarks.reading.limit.message", then where to find both. "Hold" is a long press on an ayah of the Quran page. */
+"bookmarks.reading.limit.message-outside-reader" = "التحديدات والمجموعات بلا حد. لاستخدامها، اضغط مطولًا على آية أثناء القراءة.";
+/* Button in the alert when someone has three reading bookmarks. It opens the ayah's menu, where they can highlight it. */
+"bookmarks.reading.limit.highlight" = "تحديد الآية...";
 /* VoiceOver state when the additional reading bookmarks are visible. */
 "accessibility.expanded" = "موسّع";
 /* VoiceOver state when the additional reading bookmarks are hidden. */
@@ -487,7 +545,7 @@
 /* Detail under "Couldn't sync" while the failed sync waits to retry on its own: %@ is why it failed, such as "No connection". */
 "sync.status.retrying" = "%@ · ستُعاد المحاولة قريبًا";
 /* Detail under the sync status: what syncs with Quran.com. */
-"sync.status.all-items" = "العلامات المرجعية والمجموعات والملاحظات وتقدّم القراءة";
+"sync.status.all-items" = "المرجعيات والمجموعات والملاحظات وتقدّم القراءة";
 /* Why a sync failed: the device couldn't reach Quran.com. */
 "sync.error.network" = "لا يوجد اتصال";
 /* Why a sync failed: Quran.com didn't accept the signed-in session. */
@@ -583,13 +641,13 @@
 /* Detail on the Settings account card when some items don't sync: %@ is a relative time, such as "2 minutes ago". */
 "sync.status.everything-else-synced" = "تمت مزامنة كل ما عداها %@";
 /* Detail under "Synced" on the Settings account card: %@ is a relative time, such as "2 minutes ago" or "just now". */
-"sync.status.synced.card" = "العلامات المرجعية والملاحظات والمزيد · %@";
+"sync.status.synced.card" = "المرجعيات والملاحظات والمزيد · %@";
 /* Detail under "Syncing…" on the Settings account card: what syncs, as under "Synced" without the time. */
-"sync.status.items.short" = "العلامات المرجعية والملاحظات والمزيد";
+"sync.status.items.short" = "المرجعيات والملاحظات والمزيد";
 /* Detail under "Couldn't sync": %@ is why it failed, such as "No connection" or "No connection · Retrying soon". */
-"sync.status.failed.kept" = "تبقى العلامات المرجعية والملاحظات على هذا الجهاز · %@";
+"sync.status.failed.kept" = "تبقى المرجعيات والملاحظات على هذا الجهاز · %@";
 /* Detail under "Couldn't sync" when the latest sync received changes but couldn't send this device's changes. */
-"sync.status.failed.kept.paused" = "تبقى العلامات المرجعية والملاحظات على هذا الجهاز";
+"sync.status.failed.kept.paused" = "تبقى المرجعيات والملاحظات على هذا الجهاز";
 /* Link on the Settings account card that opens the items that don't sync. */
 "sync.held.review" = "راجع ما لا تتم مزامنته";
 /* Title of the screen with every item that doesn't sync and the latest syncs. */
@@ -627,7 +685,7 @@
 /* What's New sync reveal benefit title, after a bookmark icon: the user's reading place follows them on every device. */
 "new.sync_reveal.every_device.title" = "موضع قراءتك على كل أجهزتك";
 /* What's New sync reveal benefit detail under "Your place on every device". Keep "Quran.com" in English. */
-"new.sync_reveal.every_device.subtitle" = "اطّلع على علاماتك المرجعية وملاحظاتك وتقدّم قراءتك على آيفون وآيباد وQuran.com";
+"new.sync_reveal.every_device.subtitle" = "اطّلع على مرجعياتك وملاحظاتك وتقدّم قراءتك على آيفون وآيباد وQuran.com";
 /* What's New sync reveal benefit title, after a graduation cap icon: Quran.com helps the user move from reading the Quran to understanding it. */
 "new.sync_reveal.go_deeper.title" = "من القراءة إلى الفهم";
 /* What's New sync reveal benefit detail under "From reading to understanding": the ayah the user is on opens on Quran.com with its tafsir, reflections and lessons. Keep "Quran.com" in English. */

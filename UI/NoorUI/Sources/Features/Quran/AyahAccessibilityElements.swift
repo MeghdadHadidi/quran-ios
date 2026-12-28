@@ -18,12 +18,12 @@ public struct AyahAccessibilityElements: View {
 
     /// - Parameters:
     ///   - texts: The Arabic text of the ayahs. An ayah without one is read by its name.
-    ///   - onActivate: Called with the ayah and its center in global coordinates.
+    ///   - onActivate: Called with the ayah to open its menu.
     public init(
         placements: [AyahAccessibilityPlacement],
         texts: [AyahNumber: String],
         bookmarks: [AyahNumber: [ReadingBookmarkIndicator]],
-        onActivate: @escaping (AyahNumber, CGPoint) -> Void
+        onActivate: @escaping (AyahNumber) -> Void
     ) {
         self.placements = placements
         self.texts = texts
@@ -44,7 +44,7 @@ public struct AyahAccessibilityElements: View {
                         text: texts[ayah],
                         bookmarks: bookmarks[ayah, default: []]
                     ),
-                    onActivate: { onActivate(ayah, $0) }
+                    onActivate: { onActivate(ayah) }
                 )
                 // Reading order, as ayahs that share a line can't be ordered by their frames.
                 .accessibilitySortPriority(Double(placements.count - index))
@@ -60,7 +60,7 @@ public struct AyahAccessibilityElements: View {
     private let placements: [AyahAccessibilityPlacement]
     private let texts: [AyahNumber: String]
     private let bookmarks: [AyahNumber: [ReadingBookmarkIndicator]]
-    private let onActivate: (AyahNumber, CGPoint) -> Void
+    private let onActivate: (AyahNumber) -> Void
 }
 
 /// Where an ayah is in the page's local coordinate space.
@@ -118,27 +118,20 @@ struct AyahAccessibilityDescription: Equatable {
 private struct AyahAccessibilityElement: View {
     let placement: AyahAccessibilityPlacement
     let description: AyahAccessibilityDescription
-    let onActivate: (CGPoint) -> Void
+    let onActivate: () -> Void
 
     var body: some View {
         let frame = placement.frame
-        // Reads the global frame only when activated, so scrolling doesn't redraw the elements.
-        GeometryReader { geometry in
-            let activate: () -> Void = {
-                let globalFrame = geometry.frame(in: .global)
-                onActivate(CGPoint(x: globalFrame.midX, y: globalFrame.midY))
-            }
-            Color.clear
-                .contentShape(.accessibility, AyahLinesShape(lineRects: placement.lineRects.map {
-                    $0.offsetBy(dx: -frame.minX, dy: -frame.minY)
-                }))
-                .accessibilityElement()
-                .accessibilityLabel(Text(description.label))
-                .accessibilityValue(Text(description.value))
-                .accessibilityAction { activate() }
-                .accessibilityAction(named: Text(l("button.more"))) { activate() }
-        }
-        .placed(in: frame)
+        Color.clear
+            .contentShape(.accessibility, AyahLinesShape(lineRects: placement.lineRects.map {
+                $0.offsetBy(dx: -frame.minX, dy: -frame.minY)
+            }))
+            .accessibilityElement()
+            .accessibilityLabel(Text(description.label))
+            .accessibilityValue(Text(description.value))
+            .accessibilityAction { onActivate() }
+            .accessibilityAction(named: Text(l("button.more"))) { onActivate() }
+            .placed(in: frame)
     }
 }
 

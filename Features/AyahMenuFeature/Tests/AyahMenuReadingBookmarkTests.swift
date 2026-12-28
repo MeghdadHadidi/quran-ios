@@ -66,25 +66,25 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
         let sut = try await makeSUT(verses: [ayah(2)])
         let row = try XCTUnwrap(readingBookmarkRow(sut))
 
-        XCTAssertEqual(row.title, l("button.remove"))
+        XCTAssertEqual(row.title, l("bookmarks.reading.clear"))
         XCTAssertEqual(row.location, .here)
     }
 
     func test_state_readingOnThisAyah_isOfferedOverTheOpenedReading() async throws {
         try await place(.teal, at: ayah(5))
         try await place(.red, at: ayah(2))
-        likely.quranOpened(from: .teal)
+        likely.use(.teal)
         let sut = try await makeSUT(verses: [ayah(2)])
         let row = try XCTUnwrap(readingBookmarkRow(sut))
 
         XCTAssertEqual(row.slot, .red)
-        XCTAssertEqual(row.title, l("button.remove"))
+        XCTAssertEqual(row.title, l("bookmarks.reading.clear"))
     }
 
     func test_state_readingOnThisAyahsPage_isNotOfferedOverTheOpenedReading() async throws {
         try await place(.teal, at: ayah(5))
-        try await service.addReadingBookmark(at: .page(ayah(2).page), slot: .red)
-        likely.quranOpened(from: .teal)
+        try await service.setReadingBookmark(at: .page(ayah(2).page), slot: .red)
+        likely.use(.teal)
         let sut = try await makeSUT(verses: [ayah(2)])
         let row = try XCTUnwrap(readingBookmarkRow(sut))
 
@@ -107,7 +107,7 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
     func test_toggle_movesTheLikelyReadingToThisAyah() async throws {
         try await place(.teal, at: ayah(5))
         try await place(.red, at: ayah(6))
-        likely.quranOpened(from: .teal)
+        likely.use(.teal)
         var toasts: [Toast] = []
         let sut = try await makeSUT(verses: [ayah(2)]) { toasts.append($0) }
         let listener = AyahMenuListenerSpy()
@@ -116,7 +116,7 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
         await sut.toggleReadingBookmark()
         let teal = try await storedBookmark(in: .teal)
 
-        XCTAssertEqual(teal?.placement, .ayah(ayah(2)))
+        XCTAssertEqual(teal?.place, .ayah(ayah(2)))
         XCTAssertTrue(listener.didDismiss)
         XCTAssertNotNil(toasts.first?.action, "Moving offers an undo")
     }
@@ -130,7 +130,7 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
         await sut.toggleReadingBookmark()
         let teal = try await storedBookmark(in: .teal)
 
-        XCTAssertEqual(teal?.placement, .ayah(ayah(5)))
+        XCTAssertEqual(teal?.place, .ayah(ayah(5)))
         XCTAssertFalse(listener.didDismiss)
     }
 
@@ -218,19 +218,19 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
         showToast: @escaping (Toast) -> Void = { _ in }
     ) async throws -> AyahMenuViewModel {
         var iterator = service.readingBookmarksSequence(quran: .hafsMadani1405).makeAsyncIterator()
-        let bookmarks = try await iterator.next() ?? []
+        let bookmarks = try await iterator.next()
         return makeSUT(verses: verses, readingBookmarks: bookmarks, showToast: showToast)
     }
 
     private func makeSUT(
         verses: [AyahNumber],
-        readingBookmarks: [ReadingBookmark]?,
+        readingBookmarks: ReadingBookmarks?,
         showToast: @escaping (Toast) -> Void = { _ in }
     ) -> AyahMenuViewModel {
         let unavailableDatabase = URL(fileURLWithPath: "/tmp/unavailable-quran-database")
         return AyahMenuViewModel(deps: .init(
             sourceView: UIView(),
-            pointInView: .zero,
+            sourceRect: .zero,
             verses: verses,
             textRetriever: ShareableVerseTextRetriever(databasesURL: unavailableDatabase, quranFileURL: unavailableDatabase),
             notes: [],
@@ -252,12 +252,12 @@ final class AyahMenuReadingBookmarkTests: XCTestCase {
     }
 
     private func place(_ slot: ReadingBookmarkSlot, at ayah: AyahNumber) async throws {
-        try await service.addReadingBookmark(at: .ayah(ayah), slot: slot)
+        try await service.setReadingBookmark(at: .ayah(ayah), slot: slot)
     }
 
     private func storedBookmark(in slot: ReadingBookmarkSlot) async throws -> ReadingBookmark? {
         var iterator = service.readingBookmarksSequence(quran: .hafsMadani1405).makeAsyncIterator()
-        return try await iterator.next()?.first { $0.slot == slot }
+        return try await iterator.next()?[slot]
     }
 
     private func resetReadingBookmarkNewBadge() {

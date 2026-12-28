@@ -12,7 +12,7 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
             ayah: ayah,
             bookmarks: [.init(.teal), .init(.orange)],
             size: CGSize(width: 12, height: 12),
-            action: { _ in }
+            action: {}
         )
 
         XCTAssertEqual(
@@ -27,7 +27,7 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
             ayah: ayah,
             bookmarks: [.init(.teal), .init(.orange, name: "Khatmah")],
             size: CGSize(width: 12, height: 12),
-            action: { _ in }
+            action: {}
         )
 
         XCTAssertEqual(
@@ -41,7 +41,7 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
             ayah: Quran.hafsMadani1405.suras[1].verses[4],
             bookmarks: [.init(.teal)],
             size: CGSize(width: 8, height: 8),
-            action: { _ in }
+            action: {}
         )
         let controller = UIHostingController(rootView: button.fixedSize())
 
@@ -141,7 +141,8 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
         let ribbons = PageReadingBookmarkRibbons(
             page: page,
             bookmarks: [.init(.teal), .init(.red)],
-            onTap: { _ in }
+            clearedByTap: nil,
+            onAction: { _ in }
         )
 
         XCTAssertEqual(ribbons.accessibilityLabel, "Page 3; Reading Bookmark: Teal; Reading Bookmark: Red")
@@ -152,7 +153,8 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
         let ribbons = PageReadingBookmarkRibbons(
             page: page,
             bookmarks: [.init(.teal, name: "Hifz"), .init(.red)],
-            onTap: { _ in }
+            clearedByTap: nil,
+            onAction: { _ in }
         )
 
         XCTAssertEqual(ribbons.accessibilityLabel, "Page 3; Reading Bookmark: Hifz; Reading Bookmark: Red")
@@ -198,7 +200,7 @@ final class AyahReadingBookmarkIndicatorTests: XCTestCase {
         let red = indicator(.red)
         let indicators: Set<AyahIndicator> = [.note, red, teal, orange]
 
-        XCTAssertEqual(indicators.ordered, [teal, orange, red, .note])
+        XCTAssertEqual(indicators.ordered, [teal, red, orange, .note])
         XCTAssertEqual(Set(indicators.ordered.map(\.accessibilityLabel)).count, 4)
         XCTAssertTrue(orange.accessibilityLabel.contains(ReadingBookmarkSlot.orange.displayName))
     }

@@ -22,7 +22,7 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
         ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]] = [:],
         ayahTexts: [AyahNumber: String] = [:],
         image: () -> UIImage?,
-        onAyahReadingBookmarkTap: @escaping (AyahNumber, CGPoint) -> Void = { _, _ in },
+        onAyahReadingBookmarkTap: @escaping (AyahNumber) -> Void = { _ in },
         onScaleChange: @escaping (WordFrameScale) -> Void,
         onGlobalFrameChange: @escaping (CGRect) -> Void,
         @ViewBuilder header: () -> Header,
@@ -72,7 +72,7 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
     @Environment(\.layoutDirection) private var layoutDirection
     private let ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]]
     private let ayahTexts: [AyahNumber: String]
-    private let onAyahReadingBookmarkTap: (AyahNumber, CGPoint) -> Void
+    private let onAyahReadingBookmarkTap: (AyahNumber) -> Void
     @State private var pressedReadingBookmarkAyah: AyahNumber?
     private let onScaleChange: (WordFrameScale) -> Void
     private let onGlobalFrameChange: (CGRect) -> Void
@@ -172,14 +172,15 @@ private struct IndicatedAyahImagePreview: View {
             ayahReadingBookmarks: ayah.map { [$0: [.init(.teal), .init(.red)]] } ?? [:]
         ) {
             UIImage(contentsOfFile: testResourceURL("images/page604.png").path)
-        } onAyahReadingBookmarkTap: { _, _ in tapCount += 1
+        } onAyahReadingBookmarkTap: { _ in tapCount += 1
         } onScaleChange: { _ in
         } onGlobalFrameChange: { _ in
         } header: {
             QuranPageHeader(quarterName: "Juz 30", suras: Quran.hafsMadani1405.pages[603].suras)
                 .pageReadingBookmarkRibbons(
                     page: Quran.hafsMadani1405.pages[603],
-                    bookmarks: [.init(.orange)]
+                    bookmarks: [.init(.orange)],
+                    clearedByTap: nil
                 ) { _ in
                     ribbonTapCount += 1
                 }

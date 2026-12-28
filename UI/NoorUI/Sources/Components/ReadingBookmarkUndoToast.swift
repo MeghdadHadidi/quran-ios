@@ -1,47 +1,62 @@
 import Foundation
 import Localization
 import QuranAnnotations
+import QuranLocalization
 
-/// The toasts shown after saving, moving, or removing a reading bookmark.
+/// The toasts shown after setting, moving, clearing, or deleting a reading bookmark.
 ///
 /// Each names the reading as the action that changed it did: `name`, or "Reading bookmark" when it's nil.
 public enum ReadingBookmarkUndoToast {
+    /// - Parameter undo: Nil after adding a new bookmark, which changes nothing that was there before.
     public static func saved(
         _ bookmark: PlacedReadingBookmark,
         name: String?,
         showsExplanation: Bool,
-        undo: @escaping () -> Void
+        undo: (() -> Void)?
     ) -> Toast {
         makeToast(
             message(bookmark, name: name, key: "ayah.menu.reading-bookmark.saved", namedKey: "bookmarks.reading.named.saved"),
             subtitle: showsExplanation ? .text(l("ayah.menu.reading-bookmark.saved.explanation")) : nil,
-            icon: icon(bookmark, style: .filled),
+            icon: icon(bookmark.slot, style: .filled),
             undo: undo
         )
     }
 
     public static func moved(
         to bookmark: PlacedReadingBookmark,
+        from previousPlace: ReadingBookmarkPlace,
         name: String?,
         showsExplanation: Bool,
         undo: @escaping () -> Void
     ) -> Toast {
         makeToast(
             message(bookmark, name: name, key: "ayah.menu.reading-bookmark.moved-to", namedKey: "bookmarks.reading.named.moved-to"),
-            subtitle: showsExplanation ? .text(l("ayah.menu.reading-bookmark.moved.explanation")) : nil,
-            icon: icon(bookmark, style: .filled),
+            subtitle: showsExplanation
+                ? .text(l("ayah.menu.reading-bookmark.moved.explanation"))
+                : .localizedFormat("bookmarks.reading.toast.moved-from", shortLocationTitle(previousPlace)),
+            icon: icon(bookmark.slot, style: .filled),
             undo: undo
         )
     }
 
-    public static func removed(
+    public static func cleared(
         _ bookmark: PlacedReadingBookmark,
         name: String?,
         undo: @escaping () -> Void
     ) -> Toast {
         makeToast(
-            message(bookmark, name: name, key: "ayah.menu.reading-bookmark.removed", namedKey: "bookmarks.reading.named.removed"),
-            icon: icon(bookmark, style: .outline),
+            .text(name.map { lFormat("bookmarks.reading.named.cleared", $0) } ?? l("ayah.menu.reading-bookmark.cleared")),
+            subtitle: previousLocation(bookmark.place),
+            icon: icon(bookmark.slot, style: .outline),
+            undo: undo
+        )
+    }
+
+    public static func deleted(_ bookmark: ReadingBookmark, undo: @escaping () -> Void) -> Toast {
+        makeToast(
+            .text(lFormat("bookmarks.reading.named.deleted", bookmark.displayName)),
+            subtitle: bookmark.place.map(previousLocation),
+            icon: icon(bookmark.slot, style: .outline),
             undo: undo
         )
     }
@@ -50,36 +65,41 @@ public enum ReadingBookmarkUndoToast {
         _ message: MultipartText,
         subtitle: MultipartText? = nil,
         icon: Toast.Icon,
-        undo: @escaping () -> Void
+        undo: (() -> Void)?
     ) -> Toast {
         var toast = Toast(
             message,
             subtitle: subtitle,
             icon: icon,
-            action: ToastAction(title: l("button.undo"), handler: undo)
+            action: undo.map { ToastAction(title: l("button.undo"), handler: $0) }
         )
         toast.replacementGroup = .readingBookmark
         return toast
     }
 
     private static func message(_ bookmark: PlacedReadingBookmark, name: String?, key: String, namedKey: String) -> MultipartText {
-        let location = locationTitle(bookmark.placement)
+        let location = bookmark.place.title
         guard let name else {
             return MultipartText.localizedFormat(key, location)
         }
         return MultipartText.localizedFormat(namedKey, .text(name), location)
     }
 
-    private static func icon(_ bookmark: PlacedReadingBookmark, style: ReadingBookmarkIcon.Style) -> Toast.Icon {
-        Toast.Icon(style.systemImage, color: bookmark.slot.swiftUIColor)
+    private static func icon(_ slot: ReadingBookmarkSlot, style: ReadingBookmarkIcon.Style) -> Toast.Icon {
+        Toast.Icon(style.systemImage, color: slot.swiftUIColor)
     }
 
-    private static func locationTitle(_ placement: PlacedReadingBookmark.Placement) -> MultipartText {
-        switch placement {
-        case .ayah(let ayah):
-            return "\(ayah: ayah)"
+    private static func previousLocation(_ place: ReadingBookmarkPlace) -> MultipartText {
+        .localizedFormat("bookmarks.reading.toast.was-at", place.title)
+    }
+
+    /// A page without its sura, which the toast's message usually names already.
+    private static func shortLocationTitle(_ place: ReadingBookmarkPlace) -> MultipartText {
+        switch place {
+        case .ayah:
+            place.title
         case .page(let page):
-            return "\(page: page)"
+            .text(page.localizedName)
         }
     }
 }

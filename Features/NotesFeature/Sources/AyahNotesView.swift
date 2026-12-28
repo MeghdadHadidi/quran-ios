@@ -32,12 +32,15 @@ struct AyahNotesView: View {
         AyahNotesContent(
             editMode: $viewModel.editMode,
             notes: viewModel.notes,
+            hasLoadedNotes: viewModel.hasLoadedNotes,
             addAction: addAction,
             editAction: editAction,
             deleteAction: { viewModel.deleteNote($0) }
         )
         .task { await viewModel.start() }
+        .noteDeleteConfirmation(note: $viewModel.notePendingDeletion) { await viewModel.deleteConfirmedNote($0) }
         .errorAlert(error: $viewModel.error)
+        .enableToastPresenter()
     }
 
     // MARK: Private
@@ -48,31 +51,83 @@ struct AyahNotesView: View {
 
 @MainActor
 private struct AyahNotesContent: View {
+    // MARK: Internal
+
     @Binding var editMode: EditMode
 
     let notes: [Note]
+    let hasLoadedNotes: Bool
     let addAction: @MainActor @Sendable () -> Void
     let editAction: @MainActor @Sendable (Note) -> Void
-    let deleteAction: ItemDeletionAction<Note>
+    let deleteAction: @MainActor @Sendable (Note) -> NoteDeletion?
 
     var body: some View {
-        VStack {
+        content
+            .environment(\.editMode, $editMode)
+    }
+
+    // MARK: Private
+
+    @Environment(\.showToast) private var showToast
+
+    @ViewBuilder
+    private var content: some View {
+        if #available(iOS 26.0, *) {
+            // The list's background reaches under the button: clear over the sheet's glass, gray at full height.
+            list
+                .safeAreaBar(edge: .bottom) { newNoteButton }
+        } else {
+            VStack {
+                list
+                newNoteButton
+                    .background(Color.systemGroupedBackground)
+            }
+            .background(Color.systemGroupedBackground)
+        }
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        if hasLoadedNotes {
             NoorList {
-                NoorSection(notes, onDelete: deleteAction) { note in
+                // In a row, since a list with none paints an opaque background over the sheet's glass.
+                if notes.isEmpty {
+                    NoorBasicSection {
+                        NoorListEmptyState(
+                            title: l("notes.sync.no-data.title"),
+                            text: l("notes.ayah.no-data.text"),
+                            image: .notes
+                        )
+                    }
+                }
+
+                NoorSection(notes, onDelete: { delete($0) }) { note in
                     NoteItemView(note: note, editAction: editAction)
                 }
             }
-
-            ProminentRoundedButton(label: l("notes.new"), image: .plus) {
-                addAction()
-            }
-            .padding()
-            .background(Color.systemGroupedBackground)
-            // The toast after saving a new note stays above the button.
-            .keepsToastsAbove()
+        } else {
+            Color.clear
         }
-        .background(Color.systemGroupedBackground)
-        .environment(\.editMode, $editMode)
+    }
+
+    private var newNoteButton: some View {
+        ProminentRoundedButton(label: l("notes.new"), image: .plus) {
+            addAction()
+        }
+        .padding()
+        // The toast after saving a new note stays above the button.
+        .keepsToastsAbove()
+    }
+
+    private func delete(_ note: Note) -> AsyncAction? {
+        guard let deletion = deleteAction(note) else {
+            return nil
+        }
+        return {
+            if let toast = await deletion() {
+                showToast?(toast)
+            }
+        }
     }
 }
 
@@ -99,6 +154,8 @@ private struct NoteItemView: View {
 private struct AyahNotesPreview: View {
     @State private var editMode = EditMode.inactive
 
+    var isEmpty = false
+
     var body: some View {
         let quran = Quran.hafsMadani1405
         let verses = Array(quran.suras[15].verses[34 ... 35])
@@ -120,7 +177,8 @@ private struct AyahNotesPreview: View {
         NavigationView {
             AyahNotesContent(
                 editMode: $editMode,
-                notes: notes,
+                notes: isEmpty ? [] : notes,
+                hasLoadedNotes: true,
                 addAction: {},
                 editAction: { _ in },
                 deleteAction: { _ in nil }
@@ -138,4 +196,8 @@ private struct AyahNotesPreview: View {
 
 #Preview {
     AyahNotesPreview()
+}
+
+#Preview("Empty") {
+    AyahNotesPreview(isEmpty: true)
 }

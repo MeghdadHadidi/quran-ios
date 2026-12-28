@@ -2,21 +2,33 @@
 //  QuranInteractor+ReadingBookmarks.swift
 //
 
+import AnnotationsService
 import Crashing
 import FeaturesSupport
 import QuranAnnotations
 import QuranKit
+import ReadingBookmarkMenuFeature
 import UIKit
 import VLogging
 
 extension QuranInteractor {
-    func onReadingBookmarkButtonTapped() {
+    func onReadingBookmarkButtonTapped(_ button: ReaderReadingBookmarkButton) {
         logger.info("Quran: reading bookmark button tapped")
         if presenter?.dismissReadingBookmarkPopover() == true {
             logger.info("Quran: closed the reading bookmark popover from its button")
             return
         }
-        presentReadingBookmarkPopover(showsList: false)
+        switch button.tap {
+        case .change(let bookmark, let target):
+            logger.info("Quran: change reading bookmark from its button")
+            showReadingBookmarkChange(log: analytics.readerBarReadingBookmark) { [self] in
+                try await readingBookmarks.toggle(bookmark, at: target, undoFailed: readingBookmarkUndoFailed)
+            }
+        case .choices:
+            presentReadingBookmarkPopover(showsList: false)
+        case nil:
+            logger.info("Quran: ignore reading bookmark button while the bookmarks load")
+        }
     }
 
     /// From the reading bookmark button's long press or VoiceOver action.
@@ -41,12 +53,78 @@ extension QuranInteractor {
         logger.info("Quran: present reading bookmarks from page \(page.pageNumber) ribbon")
         readingBookmarks.focus(on: .page(page))
         // Only the ribbon's own page is "here", so a bookmark on the other page of a spread offers Move here.
-        if let viewController = readingBookmarks.list(at: [page]) {
+        let viewController = readingBookmarks.list(
+            at: [page],
+            add: addReadingBookmark,
+            undoFailed: readingBookmarkUndoFailed
+        )
+        if let viewController {
             presenter?.presentReadingBookmarkMenu(viewController, in: sourceView, at: rect)
         }
     }
 
+    func clearReadingBookmark(_ bookmark: PlacedReadingBookmark, on page: Page) {
+        logger.info("Quran: clear the only reading bookmark from page \(page.pageNumber) ribbon")
+        let target = ReadingBookmarkTarget.pages(page, [page])
+        showReadingBookmarkChange(log: analytics.readerPageReadingBookmark) { [self] in
+            try await readingBookmarks.toggle(ReadingBookmark(bookmark), at: target, undoFailed: readingBookmarkUndoFailed)
+        }
+    }
+
+    /// Closes the list if it's still open, to show the error.
+    var readingBookmarkUndoFailed: @MainActor (Error) -> Void {
+        { [weak self] error in
+            logger.info("Quran: reading bookmark change couldn't be undone: \(error)")
+            self?.showError(error)
+        }
+    }
+
+    var addReadingBookmark: @MainActor (ReadingBookmarks, ReadingBookmarkTarget) -> Void {
+        { [weak self] bookmarks, target in
+            self?.presentAddReadingBookmark(to: bookmarks, at: target)
+        }
+    }
+
     // MARK: Private
+
+    private func presentAddReadingBookmark(to bookmarks: ReadingBookmarks, at target: ReadingBookmarkTarget) {
+        let sheet = readingBookmarks.addSheet(
+            for: bookmarks,
+            at: target,
+            added: { [weak self] toast in
+                self?.analytics.readerReadingBookmarkAdded(at: target)
+                if let toast {
+                    self?.presenter?.showToast(toast)
+                }
+            },
+            limitReached: { [weak self] in self?.presentReadingBookmarkLimit(at: target) }
+        )
+        guard let sheet else {
+            presentReadingBookmarkLimit(at: target)
+            return
+        }
+        logger.info("Quran: add a reading bookmark")
+        presenter?.dismissPresentedViewController { [weak self] in
+            self?.presenter?.presentAddReadingBookmark(sheet)
+        }
+    }
+
+    private func presentReadingBookmarkLimit(at target: ReadingBookmarkTarget) {
+        analytics.readerReadingBookmarkLimitReached()
+        let ayah = target.ayah
+        let alert = ReadingBookmarkLimitAlert.make(
+            highlight: { [weak self] in
+                logger.info("Quran: highlight an ayah instead of adding a reading bookmark")
+                self?.presenter?.dismissPresentedViewController {
+                    self?.contentViewModel?.presentAyahMenu(for: ayah)
+                }
+            },
+            saveToCollection: { [weak self] in
+                self?.showCollectionEditor(for: [ayah])
+            }
+        )
+        presenter?.presentReadingBookmarkLimit(alert)
+    }
 
     private func presentReadingBookmarkPopover(showsList: Bool, presented: @escaping () -> Void = {}) {
         let pages = visiblePages
@@ -59,7 +137,9 @@ extension QuranInteractor {
             listShown: { [weak self] in
                 logger.info("Quran: all reading bookmarks selected from the reading bookmark popover")
                 self?.analytics.readerBarReadingBookmarksList(from: .chevron)
-            }
+            },
+            add: addReadingBookmark,
+            undoFailed: readingBookmarkUndoFailed
         )
         guard let popover else {
             logger.info("Quran: ignore reading bookmark button when no visible pages")
@@ -75,11 +155,21 @@ extension QuranInteractor {
             return false
         }
         logger.info("Quran: toggle reading bookmark from the reading bookmark popover")
+        showReadingBookmarkChange(log: analytics.readerBarReadingBookmark) { [self] in
+            try await readingBookmarks.toggle(bookmark, at: target, undoFailed: readingBookmarkUndoFailed)
+        }
+        return true
+    }
+
+    private func showReadingBookmarkChange(
+        log: @escaping (ReadingBookmarkTargetAction) -> Void,
+        _ change: @escaping @MainActor () async throws -> ReadingBookmarkChange?
+    ) {
         Task {
             do {
-                if let change = try await readingBookmarks.toggle(bookmark, at: target) {
+                if let change = try await change() {
                     presenter?.showToast(change.toast)
-                    analytics.readerBarReadingBookmark(change.action)
+                    log(change.action)
                 }
             } catch is CancellationError {
             } catch {
@@ -87,6 +177,5 @@ extension QuranInteractor {
                 presenter?.showErrorAlert(error: error)
             }
         }
-        return true
     }
 }

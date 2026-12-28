@@ -15,8 +15,8 @@ import SwiftUI
 
 struct ContentImageView: View {
     @StateObject var viewModel: ContentImageViewModel
-    let onAyahReadingBookmarkTap: (AyahNumber, CGPoint) -> Void
-    let onPageReadingBookmarkTap: (CGRect) -> Void
+    let onAyahReadingBookmarkTap: (AyahNumber) -> Void
+    let onPageReadingBookmarkAction: (PageReadingBookmarkRibbonsAction) -> Void
 
     var body: some View {
         VStack {
@@ -25,8 +25,9 @@ struct ContentImageView: View {
                 ayahReadingBookmarks: viewModel.ayahReadingBookmarks,
                 ayahTexts: viewModel.ayahTexts,
                 pageReadingBookmarks: viewModel.pageReadingBookmarks,
+                readingBookmarkClearedByTap: viewModel.readingBookmarkClearedByTap,
                 onAyahReadingBookmarkTap: onAyahReadingBookmarkTap,
-                onPageReadingBookmarkTap: onPageReadingBookmarkTap,
+                onPageReadingBookmarkAction: onPageReadingBookmarkAction,
                 image: viewModel.imagePage?.image,
                 page: viewModel.page,
                 scrollToVerse: viewModel.scrollToVerse,
@@ -45,7 +46,8 @@ struct ContentImageView: View {
             PageGeometryActions(
                 id: ObjectIdentifier(viewModel),
                 word: { point in viewModel.wordAtGlobalPoint(point) },
-                verse: { point in viewModel.wordAtGlobalPoint(point)?.verse }
+                verse: { point in viewModel.wordAtGlobalPoint(point)?.verse },
+                frame: { ayahs in viewModel.globalFrame(of: ayahs) }
             )
         )
         .onAppear { viewModel.onAppear() }
@@ -64,8 +66,9 @@ private struct ContentImageViewBody: View {
     var ayahReadingBookmarks: [AyahNumber: [ReadingBookmarkIndicator]] = [:]
     var ayahTexts: [AyahNumber: String] = [:]
     var pageReadingBookmarks: [ReadingBookmarkIndicator] = []
-    var onAyahReadingBookmarkTap: (AyahNumber, CGPoint) -> Void = { _, _ in }
-    var onPageReadingBookmarkTap: (CGRect) -> Void = { _ in }
+    var readingBookmarkClearedByTap: PlacedReadingBookmark?
+    var onAyahReadingBookmarkTap: (AyahNumber) -> Void = { _ in }
+    var onPageReadingBookmarkAction: (PageReadingBookmarkRibbonsAction) -> Void = { _ in }
     let image: UIImage?
     let page: Page
     let scrollToVerse: AyahNumber?
@@ -82,7 +85,7 @@ private struct ContentImageViewBody: View {
         ) {
             image
         } onAyahReadingBookmarkTap: {
-            onAyahReadingBookmarkTap($0, $1)
+            onAyahReadingBookmarkTap($0)
         } onScaleChange: {
             onScaleChange($0)
         } onGlobalFrameChange: {
@@ -100,7 +103,12 @@ private struct ContentImageViewBody: View {
 
     private var header: some View {
         QuranPageHeader(quarterName: page.localizedQuarterName, suras: page.suras)
-            .pageReadingBookmarkRibbons(page: page, bookmarks: pageReadingBookmarks, onTap: onPageReadingBookmarkTap)
+            .pageReadingBookmarkRibbons(
+                page: page,
+                bookmarks: pageReadingBookmarks,
+                clearedByTap: readingBookmarkClearedByTap,
+                onAction: onPageReadingBookmarkAction
+            )
     }
 }
 

@@ -3,7 +3,7 @@ import NoorUI
 import QuranAnnotations
 import QuranKit
 
-/// Where the reader sets, moves, or removes a reading bookmark.
+/// Where the reader sets, moves, or clears a reading bookmark.
 public enum ReadingBookmarkTarget: Equatable {
     /// A page the bookmark is saved to, and every page on screen with it, like both pages of an iPad spread.
     case pages(Page, [Page])
@@ -12,7 +12,7 @@ public enum ReadingBookmarkTarget: Equatable {
     // MARK: Public
 
     /// Where a new bookmark is saved, or one that's elsewhere moves.
-    public var placement: PlacedReadingBookmark.Placement {
+    public var place: ReadingBookmarkPlace {
         switch self {
         case .pages(let page, _):
             .page(page)
@@ -21,13 +21,23 @@ public enum ReadingBookmarkTarget: Equatable {
         }
     }
 
-    /// The placements that count as "here": a bookmark on any of them is saved here, not moved.
-    public var currentPlacements: [PlacedReadingBookmark.Placement] {
+    /// The places that count as "here": a bookmark on any of them is saved here, not moved.
+    public var currentPlaces: [ReadingBookmarkPlace] {
         switch self {
         case .pages(let page, let pages):
-            ([page] + pages.filter { $0 != page }).map(PlacedReadingBookmark.Placement.page)
+            ([page] + pages.filter { $0 != page }).map(ReadingBookmarkPlace.page)
         case .ayah(let ayah):
             [.ayah(ayah)]
+        }
+    }
+
+    /// The ayah to mark another way when no reading bookmark is left.
+    public var ayah: AyahNumber {
+        switch self {
+        case .pages(let page, _):
+            page.firstVerse
+        case .ayah(let ayah):
+            ayah
         }
     }
 
@@ -44,23 +54,20 @@ public enum ReadingBookmarkTarget: Equatable {
 public enum ReadingBookmarkTargetAction: Equatable {
     case setHere
     case moveHere
-    case remove
+    case clear
 
     // MARK: Lifecycle
 
-    public init(_ placement: ReadingBookmark.Placement, currentPlacements: [PlacedReadingBookmark.Placement]) {
-        switch placement {
-        case .unplaced:
+    public init(_ place: ReadingBookmarkPlace?, currentPlaces: [ReadingBookmarkPlace]) {
+        if let place {
+            self = currentPlaces.contains(place) ? .clear : .moveHere
+        } else {
             self = .setHere
-        case .ayah(let ayah):
-            self = currentPlacements.contains(.ayah(ayah)) ? .remove : .moveHere
-        case .page(let page):
-            self = currentPlacements.contains(.page(page)) ? .remove : .moveHere
         }
     }
 
-    public init(_ placement: ReadingBookmark.Placement, target: ReadingBookmarkTarget) {
-        self.init(placement, currentPlacements: target.currentPlacements)
+    public init(_ place: ReadingBookmarkPlace?, target: ReadingBookmarkTarget) {
+        self.init(place, currentPlaces: target.currentPlaces)
     }
 
     // MARK: Public
@@ -73,8 +80,8 @@ public enum ReadingBookmarkTargetAction: Equatable {
             lFormat("bookmarks.reading.set-named-here", name)
         case .moveHere:
             lFormat("bookmarks.reading.move-named-here", name)
-        case .remove:
-            lFormat("bookmarks.reading.remove-named", name)
+        case .clear:
+            lFormat("bookmarks.reading.clear-named", name)
         }
     }
 
@@ -85,16 +92,20 @@ public enum ReadingBookmarkTargetAction: Equatable {
             l("bookmarks.reading.set-here")
         case .moveHere:
             l("bookmarks.reading.move-here")
-        case .remove:
-            l("button.remove")
+        case .clear:
+            l("bookmarks.reading.clear")
         }
     }
-}
 
-public extension [ReadingBookmark] {
-    /// `slot`'s bookmark, or an unplaced one without a name when `slot` is missing.
-    func readingBookmark(in slot: ReadingBookmarkSlot) -> ReadingBookmark {
-        first { $0.slot == slot } ?? ReadingBookmark(id: "", slot: slot, placement: .unplaced, modifiedOn: .distantPast)
+    public var accessibilityHint: String {
+        switch self {
+        case .setHere:
+            l("bookmarks.reading.set-here.hint")
+        case .moveHere:
+            l("bookmarks.reading.move-here.hint")
+        case .clear:
+            l("bookmarks.reading.clear.hint")
+        }
     }
 }
 

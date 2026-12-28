@@ -18,7 +18,7 @@ struct PagesView: View {
             let strategy = pagingStrategy(with: geometry)
             QuranPaginationView(
                 pagingStrategy: strategy,
-                selection: $viewModel.visiblePages,
+                selection: Binding(get: { viewModel.pagesOnScreen }, set: { viewModel.visiblePages = $0 }),
                 pages: viewModel.deps.quran.pages,
                 onVisiblePageChanged: viewModel.onVisiblePageChanged
             ) { page in
@@ -26,13 +26,13 @@ struct PagesView: View {
                     switch viewModel.quranMode {
                     case .arabic:
                         viewModel.deps.imageDataSourceBuilder.build(at: page) {
-                            viewModel.onAyahNumberTapped($0, at: $1)
-                        } onPageReadingBookmarkTap: {
-                            viewModel.onPageReadingBookmarkTapped(page, at: $0)
+                            viewModel.onAyahNumberTapped($0)
+                        } onPageReadingBookmarkAction: {
+                            viewModel.onPageReadingBookmarkAction($0, on: page)
                         }
                     case .translation:
                         viewModel.deps.translationDataSourceBuilder.build(at: page) {
-                            viewModel.onAyahNumberTapped($0, at: $1)
+                            viewModel.onAyahNumberTapped($0)
                         }
                     }
                 }

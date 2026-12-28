@@ -6,6 +6,7 @@ import AnnotationsService
 import AppDependencies
 import FeaturesSupport
 import QuranKit
+import ReadingBookmarkMenuFeature
 import UIKit
 
 @MainActor
@@ -32,12 +33,15 @@ struct BookmarkCollectionsBuilder {
             ayahBookmarkCollectionService: collectionService,
             ayahHighlightService: highlightService,
             readingBookmarkService: container.readingBookmarkService(),
+            likelyReadingBookmark: container.likelyReadingBookmark,
+            addReadingBookmarkBuilder: AddReadingBookmarkBuilder(container: container),
             ayahSetBuilder: ayahSetBuilder,
             signInNudge: SyncSignInNudge(
                 authenticationClient: container.authenticationClient,
                 analytics: container.analytics,
                 signInViewControllers: { [weak navigationController] in navigationController.map { [$0] } ?? [] }
             ),
+            analytics: container.analytics,
             navigationController: navigationController,
             navigateToReadingBookmark: { [weak listener] readingBookmark in
                 listener?.navigateTo(readingBookmark: readingBookmark)

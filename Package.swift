@@ -18,7 +18,7 @@ let mobileCorePackageDependency: Package.Dependency = {
     if let localMobileCorePackagePath, !localMobileCorePackagePath.isEmpty {
         return .package(path: localMobileCorePackagePath)
     }
-    return .package(url: "https://github.com/quran/mobile-core.git", .upToNextMinor(from: "0.2.0"))
+    return .package(url: "https://github.com/quran/mobile-core.git", .upToNextMinor(from: "0.3.1"))
 }()
 
 let mobileCore: Target.Dependency = .product(name: "MobileCore", package: "mobile-core")
@@ -625,10 +625,15 @@ private func featuresTargets() -> [[Target]] {
             "SystemDependenciesFake",
         ]),
 
-        target(type, name: "ReciterListFeature", hasTests: false, dependencies: [
+        target(type, name: "ReciterListFeature", dependencies: [
             "QuranAudio",
             "NoorUI",
             "ReciterService",
+        ], testDependencies: [
+            "QuranAudio",
+            "ReciterService",
+            "ReciterServiceFake",
+            "SystemDependenciesFake",
         ]),
 
         target(type, name: "AyahMenuFeature", dependencies: [
@@ -649,6 +654,7 @@ private func featuresTargets() -> [[Target]] {
         ]),
 
         target(type, name: "ReadingBookmarkMenuFeature", dependencies: [
+            "Analytics",
             "AnnotationsService",
             "AppDependencies",
             "FeaturesSupport",
@@ -659,6 +665,7 @@ private func featuresTargets() -> [[Target]] {
             "QuranKit",
             "UIx",
         ], testDependencies: [
+            "AnalyticsFake",
             "AppDependenciesFake",
             mobileCoreTestSupport,
         ]),
@@ -716,6 +723,8 @@ private func featuresTargets() -> [[Target]] {
             "ReciterListFeature",
             "QuranAudioKit",
             "QuranLocalization",
+            "UIx",
+            "VLogging",
         ]),
 
         target(type, name: "AudioBannerFeature", dependencies: [
@@ -777,6 +786,7 @@ private func featuresTargets() -> [[Target]] {
         ]),
 
         target(type, name: "BookmarksFeature", dependencies: [
+            "Analytics",
             "AppDependencies",
             "AuthenticationClient",
             "FeaturesSupport",
@@ -786,13 +796,16 @@ private func featuresTargets() -> [[Target]] {
             "Preferences",
             "QuranTextKit",
             "QuranLocalization",
+            "ReadingBookmarkMenuFeature",
             "ReadingService",
+            "UIx",
             "Utilities",
             mobileCore,
         ], testDependencies: [
             "Analytics",
             "AnalyticsFake",
             "AnnotationsService",
+            "AppDependenciesFake",
             "AuthenticationClient",
             "AuthenticationClientFake",
             "LegacyDataMigration",
@@ -892,8 +905,10 @@ private func featuresTargets() -> [[Target]] {
             "NoorUI",
             "QuranLocalization",
             "NoteEditorFeature",
+            "UIx",
             mobileCore,
         ], testDependencies: [
+            "AppDependenciesFake",
             "AuthenticationClientFake",
             "LegacyDataMigration",
             "QuranResources",
