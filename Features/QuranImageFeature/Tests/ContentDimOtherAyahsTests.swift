@@ -133,7 +133,8 @@ final class ContentDimOtherAyahsTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
     }
 
@@ -148,7 +149,8 @@ final class ContentDimOtherAyahsTests: XCTestCase {
                 quran: reading.quran,
                 ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
     }
 

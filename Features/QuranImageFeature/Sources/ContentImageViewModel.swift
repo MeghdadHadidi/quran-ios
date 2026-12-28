@@ -13,6 +13,7 @@ import NoorUI
 import QuranAnnotations
 import QuranGeometry
 import QuranKit
+import QuranTextKit
 import ReadingService
 import SwiftUI
 import VLogging
@@ -26,13 +27,13 @@ class ContentImageViewModel: ObservableObject {
         page: Page,
         imageDataService: ImageDataService,
         overlayService: VerseOverlayService,
-        textForAyahs: @escaping ([AyahNumber]) async throws -> [AyahNumber: String] = { _ in [:] }
+        textService: QuranTextDataService
     ) {
         self.page = page
         self.reading = reading
         self.imageDataService = imageDataService
         self.overlayService = overlayService
-        self.textForAyahs = textForAyahs
+        self.textService = textService
         overlays = overlayService.overlays.restricted(to: page)
         undimmedVerses = overlayService.overlays.undimmedVerses(on: page)
 
@@ -133,7 +134,7 @@ class ContentImageViewModel: ObservableObject {
 
     func loadAyahTexts() async {
         do {
-            ayahTexts = try await textForAyahs(page.verses)
+            ayahTexts = try await textService.textForVerses(page.verses, translations: []).mapValues(\.arabicText.text)
         } catch {
             // VoiceOver still reads the ayahs' names.
             guard !Task.isCancelled else {
@@ -184,7 +185,7 @@ class ContentImageViewModel: ObservableObject {
 
     private let imageDataService: ImageDataService
     private let overlayService: VerseOverlayService
-    private let textForAyahs: ([AyahNumber]) async throws -> [AyahNumber: String]
+    private let textService: QuranTextDataService
     private let reading: Reading
     private var cancellables: Set<AnyCancellable> = []
     private var isVisible = false

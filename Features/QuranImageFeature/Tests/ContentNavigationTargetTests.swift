@@ -113,7 +113,8 @@ final class ContentNavigationTargetTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
         model.onAppear()
 
@@ -205,7 +206,8 @@ final class ContentNavigationTargetTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
         model.onAppear()
         await model.loadLinePage()
@@ -238,7 +240,8 @@ final class ContentNavigationTargetTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
 
         // The page appears as it finishes loading, so both of their checks run once it has its geometry.
@@ -268,7 +271,8 @@ final class ContentNavigationTargetTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: overlayService
+            overlayService: overlayService,
+            textService: makeTextService()
         )
     }
 

@@ -41,7 +41,8 @@ final class ContentScrollingTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: overlayService
+            overlayService: overlayService,
+            textService: makeTextService()
         )
         let view = ContentImageView(viewModel: model, onAyahReadingBookmarkTap: { _ in }, onPageReadingBookmarkAction: { _ in })
         let host = host(view)
@@ -79,7 +80,8 @@ final class ContentScrollingTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: overlayService
+            overlayService: overlayService,
+            textService: makeTextService()
         )
         let view = ContentLineView(viewModel: model, onAyahReadingBookmarkTap: { _ in }, onPageReadingBookmarkAction: { _ in })
         let host = host(view)
@@ -144,7 +146,8 @@ final class ContentScrollingTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: overlayService
+            overlayService: overlayService,
+            textService: makeTextService()
         )
         let view = ContentLineView(viewModel: model, onAyahReadingBookmarkTap: { _ in }, onPageReadingBookmarkAction: { _ in })
         let host = host(view)
@@ -189,7 +192,8 @@ final class ContentScrollingTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: overlayService
+            overlayService: overlayService,
+            textService: makeTextService()
         )
         let view = ContentImageView(viewModel: model, onAyahReadingBookmarkTap: { _ in }, onPageReadingBookmarkAction: { _ in })
         let host = host(view)

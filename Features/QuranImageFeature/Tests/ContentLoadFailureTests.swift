@@ -38,7 +38,8 @@ final class ContentLoadFailureTests: XCTestCase {
                 imagesURL: directory,
                 ayahMarkerURL: nil
             ),
-            overlayService: VerseOverlayService()
+            overlayService: VerseOverlayService(),
+            textService: makeTextService()
         )
 
         await sut.loadImagePage()
@@ -63,7 +64,8 @@ final class ContentLoadFailureTests: XCTestCase {
             linePageAssetService: LinePageAssetService(
                 readingDirectory: directory, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
-            overlayService: VerseOverlayService()
+            overlayService: VerseOverlayService(),
+            textService: makeTextService()
         )
 
         await sut.loadLinePage()

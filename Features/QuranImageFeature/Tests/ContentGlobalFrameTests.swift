@@ -20,7 +20,8 @@ final class ContentGlobalFrameTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: VerseOverlayService()
+            overlayService: VerseOverlayService(),
+            textService: makeTextService()
         )
         let ayah = page.verses[1]
         XCTAssertTrue(model.globalFrame(of: [ayah]).isNull, "Before the page loads")
@@ -56,7 +57,8 @@ final class ContentGlobalFrameTests: XCTestCase {
                 quran: reading.quran,
                 ayahMarkerURL: nil
             ),
-            overlayService: VerseOverlayService()
+            overlayService: VerseOverlayService(),
+            textService: makeTextService()
         )
         await model.loadLinePage()
         _ = try XCTUnwrap(model.layout(for: CGSize(width: 400, height: 800), showHeaderFooter: false))

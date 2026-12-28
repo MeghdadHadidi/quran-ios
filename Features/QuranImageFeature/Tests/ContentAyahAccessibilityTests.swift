@@ -5,16 +5,12 @@
 import AnnotationsService
 import ImageService
 import QuranKit
-import QuranResources
 import TestResources
-import VerseTextPersistence
 import XCTest
 @testable import QuranImageFeature
 
 @MainActor
 final class ContentAyahAccessibilityTests: XCTestCase {
-    // MARK: Internal
-
     func test_pageImage_loadsTheTextOfEveryAyah() async {
         let page = Reading.hafs_1405.quran.pages[603]
         let sut = ContentImageViewModel(
@@ -26,7 +22,7 @@ final class ContentAyahAccessibilityTests: XCTestCase {
                 ayahMarkerURL: nil
             ),
             overlayService: VerseOverlayService(),
-            textForAyahs: textForAyahs
+            textService: makeTextService()
         )
 
         await sut.loadAyahTexts()
@@ -48,7 +44,7 @@ final class ContentAyahAccessibilityTests: XCTestCase {
                 readingDirectory: root, metrics: metrics, quran: reading.quran, ayahMarkerURL: nil
             ),
             overlayService: VerseOverlayService(),
-            textForAyahs: textForAyahs
+            textService: makeTextService()
         )
 
         await sut.loadLinePage()
@@ -62,6 +58,7 @@ final class ContentAyahAccessibilityTests: XCTestCase {
     }
 
     func test_failedTexts_leaveThePageWithoutThem() async {
+        let missingFile = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let sut = ContentImageViewModel(
             reading: .hafs_1405,
             page: Reading.hafs_1405.quran.pages[603],
@@ -71,20 +68,12 @@ final class ContentAyahAccessibilityTests: XCTestCase {
                 ayahMarkerURL: nil
             ),
             overlayService: VerseOverlayService(),
-            textForAyahs: { _ in throw CocoaError(.fileReadCorruptFile) }
+            textService: makeTextService(quranFileURL: missingFile)
         )
 
         await sut.loadAyahTexts()
 
         XCTAssertTrue(sut.ayahTexts.isEmpty)
         XCTAssertFalse(sut.loadFailed)
-    }
-
-    // MARK: Private
-
-    private let textForAyahs: ([AyahNumber]) async throws -> [AyahNumber: String] = { ayahs in
-        try await GRDBQuranVerseTextPersistence(fileURL: QuranResources.quranUthmaniV2Database)
-            .textForVerses(ayahs)
-            .mapValues(\.text)
     }
 }

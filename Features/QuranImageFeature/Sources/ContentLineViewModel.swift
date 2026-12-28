@@ -27,13 +27,13 @@ final class ContentLineViewModel: ObservableObject {
         page: Page,
         linePageAssetService: LinePageAssetService,
         overlayService: VerseOverlayService,
-        textForAyahs: @escaping ([AyahNumber]) async throws -> [AyahNumber: String] = { _ in [:] }
+        textService: QuranTextDataService
     ) {
         self.reading = reading
         self.page = page
         self.linePageAssetService = linePageAssetService
         self.overlayService = overlayService
-        self.textForAyahs = textForAyahs
+        self.textService = textService
         let contentStatePreferences = QuranContentStatePreferences.shared
         showSidelines = reading.usesLinePageSidelines && contentStatePreferences.showLinePageSidelines
         showLineDividers = reading.usesLinePageDividers && contentStatePreferences.showLinePageDividers
@@ -179,7 +179,7 @@ final class ContentLineViewModel: ObservableObject {
 
     func loadAyahTexts() async {
         do {
-            ayahTexts = try await textForAyahs(page.verses)
+            ayahTexts = try await textService.textForVerses(page.verses, translations: []).mapValues(\.arabicText.text)
         } catch {
             // VoiceOver still reads the ayahs' names.
             guard !Task.isCancelled else {
@@ -270,7 +270,7 @@ final class ContentLineViewModel: ObservableObject {
 
     private let reading: Reading
     private let overlayService: VerseOverlayService
-    private let textForAyahs: ([AyahNumber]) async throws -> [AyahNumber: String]
+    private let textService: QuranTextDataService
     private let linePageAssetService: LinePageAssetService
     private let linePageMetrics: LinePageMetrics
     @Published private var showSidelines: Bool

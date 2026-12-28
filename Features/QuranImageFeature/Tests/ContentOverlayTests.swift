@@ -22,7 +22,8 @@ final class ContentOverlayTests: XCTestCase {
                 imagesURL: TestResources.testDataURL.appendingPathComponent("images"),
                 ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
 
         assertShowsOnlyThisPagesAyahAndPageReadingBookmarks(
@@ -47,7 +48,8 @@ final class ContentOverlayTests: XCTestCase {
                 quran: reading.quran,
                 ayahMarkerURL: nil
             ),
-            overlayService: service
+            overlayService: service,
+            textService: makeTextService()
         )
 
         assertShowsOnlyThisPagesAyahAndPageReadingBookmarks(
