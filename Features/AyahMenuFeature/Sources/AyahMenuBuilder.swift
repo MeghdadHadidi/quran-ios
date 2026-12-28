@@ -20,15 +20,15 @@ public struct AyahMenuInput {
 
     public init(
         sourceView: UIView,
-        pointInView: CGPoint,
+        sourceRect: CGRect,
         verses: [AyahNumber],
         notes: [QuranAnnotations.Note],
         highlightVerses: [AyahNumber: HighlightColor] = [:],
         bookmarkedVerses: Set<AyahNumber> = [],
-        readingBookmarks: [ReadingBookmark]?
+        readingBookmarks: ReadingBookmarks?
     ) {
         self.sourceView = sourceView
-        self.pointInView = pointInView
+        self.sourceRect = sourceRect
         self.verses = verses
         self.notes = notes
         self.highlightVerses = highlightVerses
@@ -39,13 +39,13 @@ public struct AyahMenuInput {
     // MARK: Internal
 
     let sourceView: UIView
-    let pointInView: CGPoint
+    let sourceRect: CGRect
     let verses: [AyahNumber]
     let notes: [QuranAnnotations.Note]
     let highlightVerses: [AyahNumber: HighlightColor]
     let bookmarkedVerses: Set<AyahNumber>
-    /// Every reading bookmark slot, or nil while they're still loading.
-    let readingBookmarks: [ReadingBookmark]?
+    /// The reading bookmarks, or nil while they're still loading.
+    let readingBookmarks: ReadingBookmarks?
 }
 
 @MainActor
@@ -65,7 +65,7 @@ public struct AyahMenuBuilder {
         )
         let deps = AyahMenuViewModel.Deps(
             sourceView: input.sourceView,
-            pointInView: input.pointInView,
+            sourceRect: input.sourceRect,
             verses: input.verses,
             textRetriever: textRetriever,
             notes: input.notes,

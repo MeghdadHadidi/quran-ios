@@ -11,19 +11,18 @@ struct ReadingBookmarkMenuRow: View {
     typealias Action = ReadingBookmarkTargetAction
 
     enum ActionStyle {
-        case destructive
         case prominent
         case plain
     }
 
     let item: ReadingBookmarkMenuViewModel.Item
-    /// The placements that count as "here", like both pages of an iPad spread.
-    let currentPlacements: [PlacedReadingBookmark.Placement]
-    let isFirstRun: Bool
+    /// The places that count as "here", like both pages of an iPad spread.
+    let currentPlaces: [ReadingBookmarkPlace]
     @Binding var name: String
     let isEnabled: Bool
     let editMode: EditMode
     let save: () async -> Bool
+    let delete: AsyncAction
     let select: AsyncAction
 
     @FocusState private var isNameFocused: Bool
@@ -32,43 +31,48 @@ struct ReadingBookmarkMenuRow: View {
     @ScaledMetric private var verticalPadding = 12.0
     @ScaledMetric private var actionHorizontalPadding = 12.0
     @ScaledMetric private var actionVerticalPadding = 6.0
-    /// The Remove button's tap target, taller than its capsule.
-    @ScaledMetric private var minimumTapHeight = 44.0
+    /// The Clear and delete buttons' tap targets, larger than what they draw.
+    @ScaledMetric private var minimumTapLength = 44.0
 
     var action: Action {
-        Action(item.placement, currentPlacements: currentPlacements)
+        Action(item.place, currentPlaces: currentPlaces)
     }
 
-    /// VoiceOver's name for the action, naming the bookmark, like "Remove Teal".
+    /// VoiceOver's name for the action, naming the bookmark, like "Clear Teal".
     var actionAccessibilityLabel: String {
         action.title(for: item)
     }
 
     var actionStyle: ActionStyle {
         switch action {
-        case .remove:
-            .destructive
         case .moveHere:
             .prominent
-        case .setHere:
-            // Only the first run's suggested slot fills its Set here, so it reads as the default choice.
-            isFirstRun && isSuggested ? .prominent : .plain
+        case .setHere, .clear:
+            .plain
         }
+    }
+
+    var canDelete: Bool {
+        item.name != nil || item.place != nil
+    }
+
+    var deleteAccessibilityLabel: String {
+        l("button.delete") + l("list.separator.comma") + item.displayName
     }
 
     var subtitle: MultipartText {
         switch action {
-        case .remove:
+        case .clear:
             return .text(l("bookmarks.reading.saved-here"))
         case .setHere:
-            return .text(l(isSuggested ? "bookmarks.reading.first-run.suggested" : "bookmarks.reading.not-placed"))
+            return .text(l("bookmarks.reading.not-placed"))
         case .moveHere:
-            switch item.placement {
+            switch item.place {
             case .ayah(let ayah):
                 return .localizedFormat("bookmarks.reading.location", "\(ayah: ayah, nameStyle: .text)")
             case .page(let page):
                 return .localizedFormat("bookmarks.reading.location", "\(page: page, nameStyle: .text)")
-            case .unplaced:
+            case nil:
                 return .text(l("bookmarks.reading.not-placed"))
             }
         }
@@ -85,12 +89,11 @@ struct ReadingBookmarkMenuRow: View {
         .disabled(!isEnabled)
     }
 
-    private var isSuggested: Bool {
-        isFirstRun && item.slot == .teal
-    }
-
     private var editingRow: some View {
         HStack {
+            if canDelete {
+                deleteButton
+            }
             icon
             TextField(item.slot.displayName, text: $name)
                 .focused($isNameFocused)
@@ -111,15 +114,32 @@ struct ReadingBookmarkMenuRow: View {
         .padding(.vertical, verticalPadding)
     }
 
-    /// The bookmark that's here offers only its Remove button, so tapping the row can't remove it unawares.
+    private var deleteButton: some View {
+        AsyncButton {
+            await delete()
+        } label: {
+            NoorSystemImage.deleteRow.image
+                .foregroundStyle(Color.systemRed)
+                .opacity(isEnabled ? 1 : 0.4)
+                .frame(minWidth: minimumTapLength, minHeight: minimumTapLength)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Keeps the larger target from growing the row or indenting the symbol.
+        .padding(.vertical, -verticalPadding)
+        .padding(.horizontal, -verticalPadding)
+        .accessibilityLabel(deleteAccessibilityLabel)
+    }
+
+    /// The bookmark that's here offers only its Clear button, so tapping the row can't clear it unawares.
     @ViewBuilder private var bookmarkRow: some View {
-        if action == .remove {
+        if action == .clear {
             rowContent {
                 AsyncButton {
                     await select()
                 } label: {
                     actionLabel
-                        .frame(minHeight: minimumTapHeight)
+                        .frame(minHeight: minimumTapLength)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -175,12 +195,12 @@ struct ReadingBookmarkMenuRow: View {
                 .foregroundColor(isEnabled ? .secondaryLabel : .tertiaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // VoiceOver reads the name and where it is in one stop, before the row's Remove button.
+        // VoiceOver reads the name and where it is in one stop, before the row's Clear button.
         .accessibilityElement(children: .combine)
     }
 
     private var icon: some View {
-        ReadingBookmarkIcon(style: item.placement == .unplaced ? .outline : .filled)
+        ReadingBookmarkIcon(style: item.place == nil ? .outline : .filled)
             .foregroundColor(isEnabled ? item.slot.swiftUIColor : .tertiaryLabel)
             .accessibilityHidden(true)
     }
@@ -188,8 +208,6 @@ struct ReadingBookmarkMenuRow: View {
     private var actionLabel: some View {
         Group {
             switch actionStyle {
-            case .destructive:
-                capsule(foreground: Color.systemRed, background: Color.systemRed.opacity(0.15))
             case .prominent:
                 capsule(foreground: Color.onAccent, background: Color.accentColor)
             case .plain:
@@ -213,14 +231,14 @@ struct ReadingBookmarkMenuRow: View {
         item: .init(
             slot: .teal,
             name: nil,
-            placement: .page(Quran.hafsMadani1405.pages[0])
+            place: .page(Quran.hafsMadani1405.pages[0])
         ),
-        currentPlacements: [.page(Quran.hafsMadani1405.pages[0])],
-        isFirstRun: false,
+        currentPlaces: [.page(Quran.hafsMadani1405.pages[0])],
         name: .constant(""),
         isEnabled: true,
         editMode: .active,
         save: { true },
+        delete: {},
         select: {}
     )
 }

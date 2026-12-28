@@ -45,6 +45,7 @@ public struct QuranBuilder {
             highlightService: container.ayahHighlightService(),
             collectionService: container.ayahBookmarkCollectionService(),
             readingBookmarkService: readingBookmarkService,
+            likelyReadingBookmark: container.likelyReadingBookmark,
             quran: quran,
             overlayService: overlayService
         )
@@ -65,9 +66,10 @@ public struct QuranBuilder {
             readingBookmarks: ReaderReadingBookmarks(
                 actions: ReadingBookmarkActions(service: readingBookmarkService, likely: container.likelyReadingBookmark),
                 likely: container.likelyReadingBookmark,
-                openedFrom: input.openedReadingBookmark,
+                input: input,
                 annotationsObserver: annotationsObserver,
-                menuBuilder: ReadingBookmarkMenuBuilder(container: container)
+                menuBuilder: ReadingBookmarkMenuBuilder(container: container),
+                addBuilder: AddReadingBookmarkBuilder(container: container)
             )
         )
         let interactor = QuranInteractor(deps: interactorDeps, input: input)

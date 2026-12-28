@@ -1,4 +1,5 @@
 import AnalyticsFake
+import AppDependenciesFake
 import AuthenticationClient
 import AuthenticationClientFake
 import FeaturesSupport
@@ -8,6 +9,7 @@ import QuranAnnotations
 import QuranKit
 import QuranResources
 import QuranTextKit
+import ReadingBookmarkMenuFeature
 import SystemDependenciesFake
 import UIKit
 import XCTest
@@ -35,6 +37,8 @@ class BookmarkCollectionsTestCase: XCTestCase {
         authenticationClient: any AuthenticationClient = UnavailableAuthenticationClient(),
         collectionService: AyahBookmarkCollectionService? = nil,
         readingBookmarkService: MobileSyncReadingBookmarkService? = nil,
+        likelyReadingBookmark: LikelyReadingBookmark = LikelyReadingBookmark(),
+        analytics: AnalyticsLibrarySpy = AnalyticsLibrarySpy(),
         navigationController: UINavigationController? = nil,
         navigateToReadingBookmark: @escaping (QuranAnnotations.PlacedReadingBookmark) -> Void = { _ in }
     ) -> BookmarkCollectionsViewModel {
@@ -53,6 +57,8 @@ class BookmarkCollectionsTestCase: XCTestCase {
             ayahBookmarkCollectionService: collectionService,
             ayahHighlightService: makeHighlightService(),
             readingBookmarkService: readingBookmarkService,
+            likelyReadingBookmark: likelyReadingBookmark,
+            addReadingBookmarkBuilder: AddReadingBookmarkBuilder(container: AppDependenciesFake()),
             ayahSetBuilder: ayahSetBuilder,
             signInNudge: SyncSignInNudge(
                 authenticationClient: authenticationClient,
@@ -60,6 +66,7 @@ class BookmarkCollectionsTestCase: XCTestCase {
                 time: SystemTimeFake(),
                 signInViewControllers: { [navigationController] }
             ),
+            analytics: analytics,
             navigationController: navigationController,
             navigateToReadingBookmark: navigateToReadingBookmark
         )

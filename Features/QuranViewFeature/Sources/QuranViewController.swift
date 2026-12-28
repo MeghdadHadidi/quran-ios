@@ -272,15 +272,9 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         quranView?.setAudioBarHidden(false)
     }
 
-    func presentAyahMenu(_ viewController: UIViewController, in sourceView: UIView, at point: CGPoint) {
+    func presentAyahMenu(_ viewController: UIViewController, in sourceView: UIView, at rect: CGRect) {
         ayahMenuViewController = viewController
-        popoverPresenter.present(
-            presenting: self,
-            presented: viewController,
-            pointingTo: sourceView,
-            at: CGRect(x: point.x, y: point.y, width: 1, height: 1),
-            permittedArrowDirections: []
-        )
+        popoverPresenter.present(presenting: self, presented: viewController, beside: rect, in: sourceView)
     }
 
     func showToast(_ toast: Toast) {
@@ -364,14 +358,11 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
             }
             return
         }
-        // Still opening, or closing on its own, e.g. tapped outside while a note was being deleted: what `completion`
-        // presents would be dropped, so wait for the transition to end. UIKit may still report it inside the
-        // completion, so wait a turn.
-        if presentedViewController.isBeingDismissed || presentedViewController.isBeingPresented {
-            let coordinator = presentedViewController.transitionCoordinator ?? transitionCoordinator
-            let queued = coordinator?.animate(alongsideTransition: nil) { [weak self] _ in
-                DispatchQueue.main.async { self?.dismissPresentedViewController(completion: completion) }
-            } ?? false
+        // Still opening, or closing on its own, e.g. tapped outside while a note was being deleted.
+        if isPresentedViewControllerInTransition {
+            let queued = afterPresentedTransition { [weak self] in
+                self?.dismissPresentedViewController(completion: completion)
+            }
             if !queued {
                 completion()
             }
@@ -393,7 +384,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     func updateReadingBookmark(_ button: ReaderReadingBookmarkButton) {
         let tap: @MainActor () -> Void = { [weak self] in
-            self?.interactor.onReadingBookmarkButtonTapped()
+            self?.interactor.onReadingBookmarkButtonTapped(button)
         }
         let showAll: @MainActor () -> Void = { [weak self] in
             self?.interactor.onAllReadingBookmarksSelected()
@@ -436,9 +427,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }()
 
     /// Not private, for the extension in QuranViewController+ReadingBookmarkPopover.swift.
-    lazy var readingBookmarkNavigationButton: UIBarButtonItem = .readingBookmark { [weak self] in
-        self?.interactor.onReadingBookmarkButtonTapped()
-    }
+    let readingBookmarkNavigationButton: UIBarButtonItem = .readingBookmark()
 
     /// Not private, for the extension in QuranViewController+ReadingBookmarkPopover.swift.
     var lastReadingBookmarkPopover = ReaderReadingBookmarkPopover()
@@ -447,9 +436,6 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     lazy var rail: ReaderRail = .init(
         viewController: self,
         onMore: { [weak self] in self?.interactor.onMoreBarButtonTapped() },
-        onBookmark: { [weak self] in
-            self?.interactor.onReadingBookmarkButtonTapped()
-        },
         onModeChange: { [weak self] isActive in
             self?.quranView?.showsControlsInSystemBars = isActive
             self?.rail.applyVisibility(animated: false)

@@ -53,6 +53,39 @@ final class SearchViewModelTests: XCTestCase {
         XCTAssertEqual(sut.searchResults, results)
     }
 
+    func test_submittingAgain_retriesFailedSearch() async throws {
+        let quranFileURL = databasesURL.appendingPathComponent("quran.db")
+        let sut = makeSUT(quranFileURL: quranFileURL)
+        let task = Task { await sut.start() }
+        defer { task.cancel() }
+        await settle()
+        sut.search(for: "الرحمن")
+        await waitUntil { sut.hasFailed }
+
+        try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
+        sut.searchForUserTypedTerm()
+
+        await waitUntil { sut.searchResults?.isEmpty == false }
+    }
+
+    func test_start_doesNotRetryFailedSearch_whenViewReappears() async throws {
+        let quranFileURL = databasesURL.appendingPathComponent("quran.db")
+        let sut = makeSUT(quranFileURL: quranFileURL)
+        var task = Task { await sut.start() }
+        await settle()
+        sut.search(for: "الرحمن")
+        await waitUntil { sut.hasFailed }
+
+        try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
+        task.cancel()
+        await task.value
+        task = Task { await sut.start() }
+        defer { task.cancel() }
+        await settle()
+
+        XCTAssertTrue(sut.hasFailed)
+    }
+
     func test_search_doesNotSendSearchTermToAnalytics() async {
         let term = "الرحمن"
         let analytics = AnalyticsLibrarySpy()
@@ -67,24 +100,6 @@ final class SearchViewModelTests: XCTestCase {
         XCTAssertEqual(sut.searchResults?.isEmpty, false)
         XCTAssertTrue(analytics.events.contains { $0.name == "SearchSections" })
         XCTAssertEqual(analytics.events.filter { $0.value.contains(term) }, [])
-    }
-
-    func test_search_retriesTheSameTermAfterAFailure() async throws {
-        let term = "الرحمن"
-        let quranFileURL = databasesURL.appendingPathComponent("quran.db")
-        let sut = makeSUT(quranFileURL: quranFileURL)
-        let task = Task { await sut.start() }
-        defer { task.cancel() }
-        await settle()
-
-        // The Quran text file is missing.
-        sut.search(for: term)
-        await waitUntil { sut.hasFailed }
-        try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
-        sut.search(for: term)
-
-        await waitUntil { sut.searchResults != nil }
-        XCTAssertEqual(sut.searchResults?.isEmpty, false)
     }
 
     // MARK: Private
@@ -109,22 +124,6 @@ final class SearchViewModelTests: XCTestCase {
         for _ in 0 ..< iterations {
             await Task.yield()
         }
-    }
-
-    private func waitUntil(
-        timeout: TimeInterval = 10,
-        condition: @escaping @MainActor () -> Bool,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) async {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() {
-                return
-            }
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        XCTFail("Condition was not met in time", file: file, line: line)
     }
 }
 

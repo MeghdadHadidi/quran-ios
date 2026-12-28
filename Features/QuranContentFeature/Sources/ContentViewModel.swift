@@ -11,6 +11,7 @@ import AnnotationsService
 import Combine
 import CombineSchedulers
 import Crashing
+import NoorUI
 import QuranAnnotations
 import QuranImageFeature
 import QuranKit
@@ -27,8 +28,11 @@ import VLogging
 public protocol ContentListener: AnyObject {
     func userWillBeginDragScroll()
     func contentViewDidChangeVisiblePage()
-    func presentAyahMenu(in sourceView: UIView, at point: CGPoint, verses: [AyahNumber])
+    /// `rect` is the visible area of the verses in `sourceView`.
+    func presentAyahMenu(in sourceView: UIView, at rect: CGRect, verses: [AyahNumber])
     func presentReadingBookmarkMenu(for page: Page, in sourceView: UIView, at rect: CGRect)
+    /// `bookmark` is as its ribbon on `page` drew it.
+    func clearReadingBookmark(_ bookmark: PlacedReadingBookmark, on page: Page)
     /// An ayah's number or reading bookmark underline was tapped; its reading becomes the one the reader offers first.
     func focusReadingBookmark(at ayah: AyahNumber)
 }
@@ -55,9 +59,6 @@ public final class ContentViewModel: ObservableObject {
     }
 
     private struct LongPressData {
-        let sourceView: UIView
-        let startPosition: CGPoint
-        var endPosition: CGPoint
         var startVerse: AyahNumber
         var endVerse: AyahNumber
         /// Whether the press selected the verses, rather than the menu afterwards.
@@ -66,12 +67,18 @@ public final class ContentViewModel: ObservableObject {
 
     // MARK: Lifecycle
 
-    init(deps: Deps, input: QuranInput, scheduler: AnySchedulerOf<DispatchQueue> = .main) {
+    init(
+        deps: Deps,
+        input: QuranInput,
+        scheduler: AnySchedulerOf<DispatchQueue> = .main,
+        notificationCenter: NotificationCenter = .default
+    ) {
         self.deps = deps
         self.input = input
 
         anchorPage = input.initialPage
         visiblePages = [input.initialPage]
+        pagesOnScreen = [input.initialPage]
 
         let overlayService = deps.overlayService
         navigationHighlighter = NavigationHighlighter(overlayService: overlayService, scheduler: scheduler)
@@ -120,12 +127,22 @@ public final class ContentViewModel: ObservableObject {
             .sink { [weak self] _ in self?.updateQuranModeCrashContext() }
             .store(in: &cancellables)
 
+        notificationCenter.publisher(for: UIApplication.didEnterBackgroundNotification)
+            .sink { [weak self] _ in self?.isInBackground = true }
+            .store(in: &cancellables)
+        notificationCenter.publisher(for: UIApplication.willEnterForegroundNotification)
+            .sink { [weak self] _ in self?.isInBackground = false }
+            .store(in: &cancellables)
+
         updateQuranModeCrashContext()
 
         configureInitialPage()
     }
 
     // MARK: Public
+
+    /// Follows `visiblePages`, except in the background, where iOS denies the GPU a new page needs.
+    @Published public private(set) var pagesOnScreen: [Page]
 
     @Published public var visiblePages: [Page] {
         didSet {
@@ -134,6 +151,7 @@ public final class ContentViewModel: ObservableObject {
                 anchorPage = firstPage
             }
             visiblePagesUpdated()
+            updatePagesOnScreen()
         }
     }
 
@@ -159,6 +177,11 @@ public final class ContentViewModel: ObservableObject {
         overlays.playingVerses = [ayah].compactMap { $0 }
     }
 
+    public func presentAyahMenu(for ayah: AyahNumber) {
+        onViewLongPressStarted(at: ayah)
+        onViewLongPressEnded()
+    }
+
     // MARK: Internal
 
     let deps: Deps
@@ -177,18 +200,12 @@ public final class ContentViewModel: ObservableObject {
         return isEnabled ? .doublePage : .singlePage
     }
 
-    func onViewLongPressStarted(at point: CGPoint, sourceView: UIView, verse: AyahNumber) {
+    func onViewLongPressStarted(at verse: AyahNumber) {
         navigationHighlighter.hide()
-        longPressData = LongPressData(
-            sourceView: sourceView,
-            startPosition: point,
-            endPosition: point,
-            startVerse: verse,
-            endVerse: verse
-        )
+        longPressData = LongPressData(startVerse: verse, endVerse: verse)
     }
 
-    func onViewLongPressChanged(to point: CGPoint, verse: AyahNumber) {
+    func onViewLongPressChanged(to verse: AyahNumber) {
         guard var longPressData else {
             return
         }
@@ -197,12 +214,12 @@ public final class ContentViewModel: ObservableObject {
     }
 
     func onViewLongPressEnded() {
-        guard let longPressData, let selectedVerses else {
+        guard let menuSourceView, let selectedVerses else {
             return
         }
         listener?.presentAyahMenu(
-            in: longPressData.sourceView,
-            at: longPressData.startPosition,
+            in: menuSourceView,
+            at: visibleArea(of: selectedVerses, in: menuSourceView),
             verses: selectedVerses
         )
     }
@@ -236,22 +253,22 @@ public final class ContentViewModel: ObservableObject {
         listener?.contentViewDidChangeVisiblePage()
     }
 
-    func onAyahNumberTapped(_ ayah: AyahNumber, at globalPoint: CGPoint) {
-        guard let sourceView = menuSourceView else {
-            return
-        }
-        let point = sourceView.convert(globalPoint, from: nil)
+    func onAyahNumberTapped(_ ayah: AyahNumber) {
         listener?.focusReadingBookmark(at: ayah)
-        onViewLongPressStarted(at: point, sourceView: sourceView, verse: ayah)
-        onViewLongPressEnded()
+        presentAyahMenu(for: ayah)
     }
 
-    func onPageReadingBookmarkTapped(_ page: Page, at globalFrame: CGRect) {
-        guard let sourceView = menuSourceView else {
-            return
+    func onPageReadingBookmarkAction(_ action: PageReadingBookmarkRibbonsAction, on page: Page) {
+        switch action {
+        case .clear(let bookmark):
+            listener?.clearReadingBookmark(bookmark, on: page)
+        case .showAll(let globalFrame):
+            guard let sourceView = menuSourceView else {
+                return
+            }
+            let rect = sourceView.convert(globalFrame, from: nil)
+            listener?.presentReadingBookmarkMenu(for: page, in: sourceView, at: rect)
         }
-        let rect = sourceView.convert(globalFrame, from: nil)
-        listener?.presentReadingBookmarkMenu(for: page, in: sourceView, at: rect)
     }
 
     // MARK: Private
@@ -265,6 +282,10 @@ public final class ContentViewModel: ObservableObject {
     private var pagingStrategy = PagingStrategy.singlePage
     /// The page the reader is on, always one of the visible pages. Single pages show it after a spread.
     private var anchorPage: Page
+
+    private var isInBackground = false {
+        didSet { updatePagesOnScreen() }
+    }
 
     private var longPressData: LongPressData? {
         didSet {
@@ -284,11 +305,28 @@ public final class ContentViewModel: ObservableObject {
         return start.array(to: end)
     }
 
+    private func visibleArea(of verses: [AyahNumber], in view: UIView) -> CGRect {
+        let areas = geometryActions
+            .map { $0.frame(verses) }
+            .filter { !$0.isNull }
+            // Pages beside the visible ones are loaded too, outside the bounds.
+            .map { view.convert($0, from: nil).intersection(view.bounds) }
+            .filter { !$0.isEmpty }
+        // Of two pages, the leftmost is the second, where the verses end.
+        return areas.min { $0.minX < $1.minX } ?? CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+    }
+
     private func showPages(anchoredAt page: Page) {
         anchorPage = page
         let pages = pagingStrategy.visiblePages(containing: page, in: deps.quran.pages)
         if pages != visiblePages {
             visiblePages = pages
+        }
+    }
+
+    private func updatePagesOnScreen() {
+        if !isInBackground, pagesOnScreen != visiblePages {
+            pagesOnScreen = visiblePages
         }
     }
 

@@ -4,7 +4,6 @@
 "button.more" = "Plus";
 "button.cancel" = "Annuler";
 "button.ok" = "Ok";
-"button.remove" = "Supprimer";
 "button.retry" = "Réessayer";
 "button.undo" = "Annuler";
 /* VoiceOver label or value while something loads. */
@@ -98,6 +97,7 @@
 "setting.quran_account.sync_devices" = "Synchroniser vos signets sur tous vos appareils";
 "setting.quran_account.custom_collections" = "Synchroniser vos collections personnalisées";
 "setting.quran_account.attach_notes" = "Synchroniser vos notes d’ayahs";
+"menu.mode" = "Vue de lecture";
 "menu.arabic" = "Arabe";
 "menu.translation" = "Traduction/Tafsir";
 "menu.select_translation" = "Sélectionner des traductions/tafsir";
@@ -106,6 +106,9 @@
 "menu.fontSizeLetter" = "A";
 "menu.translationFontSize" = "Taille de la traduction";
 "menu.arabicFontSize" = "Taille du Coran";
+"menu.fontSize.smaller" = "Plus petite";
+"menu.fontSize.larger" = "Plus grande";
+"menu.fontSize.position" = "%1$d sur %2$d";
 "menu.twoPages" = "2 pages côte à côte (en paysage)";
 "menu.verticalScrolling" = "Défilement vertical";
 "menu.linePageDividers" = "Séparateurs de lignes";
@@ -226,7 +229,7 @@
 "bookmarks.collections.add" = "Ajouter une collection";
 "bookmarks.highlights" = "Surlignages";
 "bookmarks.collections.favorites" = "Favoris";
-"bookmarks.collections.mine" = "Mes collections";
+"bookmarks.collections.mine" = "Collections de signets";
 "bookmarks.collections.new" = "Nouvelle collection...";
 "bookmarks.collections.new.placeholder" = "Nom de la collection";
 "bookmarks.collections.name.empty" = "Le nom de la collection ne peut pas être vide.";
@@ -239,6 +242,10 @@
 "bookmarks.collections.delete.confirmation.message" = "Cette collection contient des signets. Voulez-vous vraiment la supprimer ?";
 "bookmarks.collections.no-data.title" = "Aucune collection pour le moment";
 "bookmarks.collections.no-data.text" = "Créez une collection pour organiser les ayahs par thème, doua ou programme de mémorisation.";
+"bookmarks.collections.search.placeholder.text" = "Rechercher dans vos collections";
+/* No collection matches the search. %@ is the search text. */
+"bookmarks.collections.search.no-results.title" = "Aucune collection ne correspond à \"%@\"";
+"bookmarks.collections.search.no-results.text" = "Essayez un autre nom ou créez une nouvelle collection.";
 "bookmarks.collections.ayahs.delete-hint" = "Balayez un signet pour le supprimer.";
 /* Delete All confirmation on a collection's page. %@ is the collection's name. */
 "bookmarks.collections.ayahs.delete-all.confirmation" = "Voulez-vous vraiment retirer toutes les ayahs de « %@ » ?";
@@ -257,8 +264,11 @@
 "notes.sync.no-data.title" = "Pas encore de notes";
 "notes.sync.no-data.text" = "Pendant la lecture, appuyez longuement sur une ayah, puis touchez « Ajouter une note » pour rédiger votre première note.";
 "notes.new" = "Nouvelle note";
+"notes.ayah.no-data.text" = "Touchez « Nouvelle note » pour en rédiger une.";
 "notes.delete-note.alert.title" = "Supprimer la note";
 "notes.delete-note.alert.body" = "Cette note sera supprimée.";
+"notes.delete-note.alert.permanent" = "Cette note ne peut pas être restaurée après sa suppression.";
+"notes.deleted" = "Note supprimée";
 "notes.editor.edited" = "Modifiée %@";
 "notes.editor.delete" = "Supprimer la note";
 "notes.editor.discard.title" = "Abandonner les modifications ?";
@@ -282,7 +292,7 @@
 "ayah.menu.share-tile" = "Partager";
 /* Ayah menu tile that opens the selected ayahs in the translation view, which also shows tafsirs. It labels a small tile, so keep it to one short word. */
 "ayah.menu.translation" = "Traduction";
-"ayah.menu.save-to-collection" = "Enregistrer dans une collection…";
+"ayah.menu.save-to-collection" = "Enregistrer dans une collection de signets…";
 "ayah.menu.play-end-juz" = "jusqu'à la fin du Juz'";
 "ayah.menu.play-end-surah" = "jusqu'à la fin de la Sourate";
 "ayah.menu.play-end-page" = "jusqu'à la fin de la page";
@@ -301,11 +311,12 @@
 "ayah.menu.reading-bookmark.single-ayah-only" = "Sélectionnez une seule ayah";
 "ayah.menu.reading-bookmark.saved" = "Signet de lecture enregistré à %@";
 /* Subtitle of the toast shown the first time a reading bookmark is saved */
-"ayah.menu.reading-bookmark.saved.explanation" = "Déplacez-le au fil de votre lecture. Vous en avez trois, un pour chaque lecture.";
+"ayah.menu.reading-bookmark.saved.explanation" = "Déplacez-le au fil de votre lecture. Il garde votre dernière place.";
 "ayah.menu.reading-bookmark.moved-to" = "Signet de lecture déplacé vers %@";
 /* Subtitle of the toast shown the first time a reading bookmark is moved */
 "ayah.menu.reading-bookmark.moved.explanation" = "Vous déplacez vos signets de lecture au lieu d’en ajouter de nouveaux. Pour garder des ayahs, enregistrez-les dans une collection.";
-"ayah.menu.reading-bookmark.removed" = "Signet de lecture supprimé de %@";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. */
+"ayah.menu.reading-bookmark.cleared" = "Signet de lecture retiré";
 /* Badge on the ayah menu's Reading Bookmark row. */
 "ayah.menu.reading-bookmark.new" = "Nouveau";
 /* VoiceOver label for a reading bookmark on an ayah, also read first in the VoiceOver value of the Ayah menu's reading bookmark button. %1$@ is "ayah.menu.reading-bookmark.title" and %2$@ is the bookmark's name, or its color when it has none, such as "Teal" */
@@ -319,7 +330,6 @@
 "highlight.color.teal" = "Bleu sarcelle";
 "highlight.color.orange" = "Orange";
 /* Selector UI */
-"reading.selector.selectMushaf.short" = "Sélectionner";
 "reading.selector.selectMushaf.long" = "Définir comme Mushaf actuel";
 "reading.selector.title" = "Choisir le Mushaf";
 "reading.selector.group.uthmani" = "Uthmani";
@@ -414,22 +424,24 @@
 "bookmarks.reading.title" = "Marque-pages de lecture";
 /* Button that collapses the additional reading bookmarks. */
 "bookmarks.reading.show-less" = "Afficher moins";
-/* Reading bookmarks menu explanation below its title. */
-"bookmarks.reading.description" = "Utilisez-en un pour chaque lecture, comme votre khatma ou votre mémorisation.";
-/* Reading bookmarks menu heading above the explanation, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.title" = "Gardez votre place dans jusqu'à trois lectures";
-/* Subtitle of the suggested reading bookmark row, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.suggested" = "Suggéré pour votre première lecture";
+/* Reading bookmarks menu explanation below its title. "Each one" is a reading bookmark. A mushaf is a physical copy of the Quran. */
+"bookmarks.reading.description" = "Chacun garde une seule place, comme un marque-page dans un Mushaf imprimé. Placez-le de nouveau et il se déplace.";
 /* Reading bookmark row subtitle when the bookmark is at the current ayah or page. */
 "bookmarks.reading.saved-here" = "Enregistré ici";
 /* Reading bookmark row subtitle when the bookmark has no position. */
-"bookmarks.reading.not-placed" = "Pas encore placé";
+"bookmarks.reading.not-placed" = "Non placé";
+/* Title of the alert after tapping a reading bookmark in Bookmarks that has no place to open yet. Use the same word as "bookmarks.reading.not-placed". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.not-set-alert.title" = "%@ n'est pas encore placé";
+/* Message of the alert about a reading bookmark that has no place yet: how to give it one. The bookmark button is the ribbon at the top of the Quran page. */
+"bookmarks.reading.not-set-alert.message" = "Pendant la lecture, touchez le bouton signet pour enregistrer votre position.";
 /* Reading bookmark row subtitle with the bookmark's ayah or page. */
 "bookmarks.reading.location" = "à %@";
 /* Action that moves a reading bookmark to the current ayah or page. */
 "bookmarks.reading.move-here" = "Déplacer ici";
 /* Button that places an unplaced reading bookmark at the current ayah or page. */
 "bookmarks.reading.set-here" = "Placer ici";
+/* Button that takes a reading bookmark off the current ayah or page but keeps its name. Don't use the word for "button.delete", which also removes the name. */
+"bookmarks.reading.clear" = "Retirer";
 /* A reading bookmark's name field, with the bookmark's color name: the rename alert's placeholder and a VoiceOver label. */
 "bookmarks.reading.name.accessibility-label" = "Nom du signet %@";
 /* Long-press menu action that opens the Quran at a reading bookmark. */
@@ -438,14 +450,60 @@
 "bookmarks.reading.set-named-here" = "Placer %@ ici";
 /* Action that moves a reading bookmark to the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
 "bookmarks.reading.move-named-here" = "Déplacer %@ ici";
-/* Action that removes a reading bookmark from the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
-"bookmarks.reading.remove-named" = "Supprimer %@";
+/* VoiceOver label for "bookmarks.reading.clear" that names the bookmark. Use the same word, not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.clear-named" = "Retirer %@";
+/* VoiceOver hint for the reader's reading bookmark button when a tap places the bookmark, which isn't set yet. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.set-here.hint" = "Le place sur cette page.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap moves the bookmark here from another page or ayah. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.move-here.hint" = "Le déplace vers cette page.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap takes the bookmark off this page. Use the same word as "bookmarks.reading.clear", not the word for Delete. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.clear.hint" = "Le retire de cette page.";
+/* VoiceOver hint for the reader's reading bookmark button when a tap changes nothing yet, but shows what can be done with the bookmark. "Its" is the reading bookmark's, which VoiceOver has just read. */
+"bookmarks.reading.choices.hint" = "Ouvre ses options.";
 /* Toast after saving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page. */
 "bookmarks.reading.named.saved" = "%1$@ enregistré à %2$@";
 /* Toast after moving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it moved to. */
 "bookmarks.reading.named.moved-to" = "%1$@ déplacé vers %2$@";
-/* Toast after removing a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it was on. */
-"bookmarks.reading.named.removed" = "%1$@ supprimé de %2$@";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.cleared" = "%@ retiré";
+/* Toast after deleting a reading bookmark, which removes its name and its place. Use the same word as "button.delete". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.deleted" = "%@ supprimé";
+/* Second line of the toast after clearing or deleting a reading bookmark: where the bookmark was. %@ is an ayah or a page, such as "Al-Kahf, Page 293". */
+"bookmarks.reading.toast.was-at" = "Était à %@";
+/* Second line of the toast after moving a reading bookmark: where the bookmark was before. %@ is an ayah or a page, such as "Page 3". */
+"bookmarks.reading.toast.moved-from" = "Depuis %@";
+/* Error when bringing back a deleted reading bookmark whose color another one took meanwhile. */
+"bookmarks.reading.in-use" = "Un autre signet de lecture utilise déjà cette couleur.";
+/* Row below the reading bookmarks in use that opens a sheet to add another one. */
+"bookmarks.reading.new" = "Nouveau signet de lecture...";
+/* Title of the sheet that adds a reading bookmark. The same words as "bookmarks.reading.new", without the dots. */
+"bookmarks.reading.new.title" = "Nouveau signet de lecture";
+/* Placeholder of the field for the new reading bookmark's name. */
+"bookmarks.reading.new.name" = "Nom";
+/* Button that creates the new reading bookmark and places it at the current ayah or page. Not the same as "bookmarks.reading.set-here", which places one that already exists. */
+"bookmarks.reading.new.add-here" = "Ajouter ici";
+/* Button that creates the new reading bookmark without placing it anywhere yet. */
+"bookmarks.reading.new.add" = "Ajouter";
+/* VoiceOver label for the new reading bookmark's color. VoiceOver then reads the color, such as "Red". */
+"bookmarks.reading.new.color" = "Couleur";
+/* Suggested name for a reading bookmark that keeps the place in the new ayahs someone is memorizing. */
+"bookmarks.reading.suggested-name.memorization" = "Mémorisation";
+/* Suggested name for a reading bookmark that keeps the place in a khatmah: reading the whole Quran, from start to end. */
+"bookmarks.reading.suggested-name.khatmah" = "Khatma";
+/* Suggested name for a reading bookmark that keeps the place when going back over what someone has memorized. */
+"bookmarks.reading.suggested-name.review" = "Révision";
+/* Suggested name for a reading bookmark that keeps the place when following along with a reciter. */
+"bookmarks.reading.suggested-name.listening" = "Écoute";
+/* Suggested name for a reading bookmark that keeps the place when studying a tafsir, the Quran's explanation. */
+"bookmarks.reading.suggested-name.tafsir" = "Tafsir";
+/* Title of the alert when someone who has three reading bookmarks tries to add another. */
+"bookmarks.reading.limit.title" = "Trois signets de lecture au maximum";
+/* Message of the alert when someone has three reading bookmarks. It names what they can use as often as they like: "bookmarks.highlights" and "bookmarks.collections". */
+"bookmarks.reading.limit.message" = "Les surlignages et les collections sont sans limite.";
+/* The same alert in Bookmarks, where no ayah is selected: "bookmarks.reading.limit.message", then where to find both. "Hold" is a long press on an ayah of the Quran page. */
+"bookmarks.reading.limit.message-outside-reader" = "Les surlignages et les collections sont sans limite. Pour les utiliser, appuyez longuement sur une ayah pendant la lecture.";
+/* Button in the alert when someone has three reading bookmarks. It opens the ayah's menu, where they can highlight it. */
+"bookmarks.reading.limit.highlight" = "Surligner l’ayah…";
 /* VoiceOver state when the additional reading bookmarks are visible. */
 "accessibility.expanded" = "Développé";
 /* VoiceOver state when the additional reading bookmarks are hidden. */

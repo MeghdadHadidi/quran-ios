@@ -26,6 +26,7 @@ public enum NoorSystemImage: String {
     case checkmark
     case bookmarkOutline = "bookmark"
     case bookmark = "bookmark.fill"
+    case clearBookmark = "bookmark.slash"
     case book
     case bookFilled = "book.fill"
     case colorSwatch = "circle.fill"
@@ -85,7 +86,6 @@ public enum NoorSystemImage: String {
     case copy = "doc.on.doc"
     case rename = "pencil.line"
     case closeCircle = "xmark.circle"
-    case closeCircleFilled = "xmark.circle.fill"
 
     // MARK: Themes
 
@@ -116,6 +116,8 @@ public enum NoorSystemImage: String {
 
     public static var previousVerse: NoorSystemImage { .disclosure }
     public static var delete: NoorSystemImage { .cancel }
+    /// The red circle beside a row in Edit, like a list's own.
+    public static var deleteRow: NoorSystemImage { .checkmark_indeterminate }
     public static var autoTheme: NoorSystemImage { .appearance }
     public static var syncRunFailed: NoorSystemImage { .closeCircle }
     public static var website: NoorSystemImage { .translation }

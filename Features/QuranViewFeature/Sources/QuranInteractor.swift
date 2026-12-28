@@ -55,7 +55,7 @@ protocol QuranPresentable: UIViewController {
     )
 
     func presentMoreMenu(_ viewController: UIViewController)
-    func presentAyahMenu(_ viewController: UIViewController, in sourceView: UIView, at point: CGPoint)
+    func presentAyahMenu(_ viewController: UIViewController, in sourceView: UIView, at rect: CGRect)
     func presentReadingBookmarkPopover(
         _ popover: ReadingBookmarkBarMenuViewController,
         at pages: [Page],
@@ -67,6 +67,9 @@ protocol QuranPresentable: UIViewController {
     @discardableResult
     func dismissReadingBookmarkPopover() -> Bool
     func presentReadingBookmarkMenu(_ viewController: UIViewController, in sourceView: UIView, at rect: CGRect)
+    func presentAddReadingBookmark(_ viewController: UIViewController)
+    /// Over the list, if it's still open, so its bookmarks can still be moved here.
+    func presentReadingBookmarkLimit(_ alert: UIAlertController)
     func presentBookmarkAyahs(_ viewController: UIViewController)
     func presentAyahNotes(_ viewController: UIViewController)
     func presentTranslatedVerse(_ viewController: UIViewController, didDismiss: @escaping () -> Void)
@@ -271,12 +274,16 @@ final class QuranInteractor: WordPointerListener, ContentListener,
     func showReadingBookmarkMenu(
         for ayah: AyahNumber,
         in sourceView: UIView,
-        at point: CGPoint
+        at rect: CGRect
     ) {
-        let viewController = readingBookmarks.list(at: ayah)
+        let viewController = readingBookmarks.list(
+            at: ayah,
+            add: addReadingBookmark,
+            undoFailed: readingBookmarkUndoFailed
+        )
         contentViewModel?.removeAyahMenuHighlight()
         presenter?.dismissPresentedViewController { [weak self] in
-            self?.presenter?.presentAyahMenu(viewController, in: sourceView, at: point)
+            self?.presenter?.presentAyahMenu(viewController, in: sourceView, at: rect)
         }
     }
 
@@ -298,7 +305,7 @@ final class QuranInteractor: WordPointerListener, ContentListener,
         }
     }
 
-    func presentAyahMenu(in sourceView: UIView, at point: CGPoint, verses: [AyahNumber]) {
+    func presentAyahMenu(in sourceView: UIView, at rect: CGRect, verses: [AyahNumber]) {
         logger.info("Quran: present ayah menu, verses: \(verses.map(\.nonLocalizedDescription).joined(separator: ", "))")
         let colorHighlights = deps.overlayService.overlays.colorHighlights
         let bookmarkedVerses = Set(deps.annotationsObserver.collections.flatMap { collection in
@@ -306,7 +313,7 @@ final class QuranInteractor: WordPointerListener, ContentListener,
         })
         let input = AyahMenuInput(
             sourceView: sourceView,
-            pointInView: point,
+            sourceRect: rect,
             verses: verses,
             notes: notesInteractingVerses(verses),
             highlightVerses: colorHighlights,
@@ -314,7 +321,7 @@ final class QuranInteractor: WordPointerListener, ContentListener,
             readingBookmarks: readingBookmarks.loadedBookmarks
         )
         let ayahMenuViewController = deps.ayahMenuBuilder.build(withListener: self, input: input)
-        presenter?.presentAyahMenu(ayahMenuViewController, in: sourceView, at: point)
+        presenter?.presentAyahMenu(ayahMenuViewController, in: sourceView, at: rect)
     }
 
     func dismissAyahMenu() {
@@ -376,9 +383,10 @@ final class QuranInteractor: WordPointerListener, ContentListener,
 
     private var contentViewController: ContentViewController?
 
-    private var contentViewModel: ContentViewModel? {
+    /// Not private, for the extension in QuranInteractor+ReadingBookmarks.swift.
+    private(set) var contentViewModel: ContentViewModel? {
         didSet {
-            visiblePageCancellable = contentViewModel?.$visiblePages
+            visiblePageCancellable = contentViewModel?.$pagesOnScreen
                 .sink { [weak self] in self?.setVisiblePages($0) }
         }
     }
@@ -386,6 +394,7 @@ final class QuranInteractor: WordPointerListener, ContentListener,
     private func setVisiblePages(_ pages: [Page]) {
         logger.info("Quran: set visible pages \(pages)")
         presenter?.setVisiblePages(pages)
+        readingBookmarks.pagesShown(pages)
         showPageBookmarkIfNeeded(for: pages)
     }
 

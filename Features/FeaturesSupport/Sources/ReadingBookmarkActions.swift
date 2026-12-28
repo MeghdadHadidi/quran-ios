@@ -1,7 +1,9 @@
 import AnnotationsService
+import Combine
 import Crashing
 import NoorUI
 import QuranAnnotations
+import QuranKit
 
 public struct ReadingBookmarkChange {
     public let bookmark: ReadingBookmark
@@ -9,7 +11,7 @@ public struct ReadingBookmarkChange {
     public let action: ReadingBookmarkTargetAction
 }
 
-/// Sets, moves, and removes reading bookmarks from the reader. The reading changed becomes the likely one.
+/// All but deleting make the bookmark the likely one, though one added without a place only once the Quran opens again.
 @MainActor
 public struct ReadingBookmarkActions {
     // MARK: Lifecycle
@@ -21,46 +23,99 @@ public struct ReadingBookmarkActions {
 
     // MARK: Public
 
-    /// Prefers a reading saved at `target`, when there is one.
-    public func likelySlot(among bookmarks: [ReadingBookmark], at target: ReadingBookmarkTarget?) -> ReadingBookmarkSlot {
-        likely.slot(among: bookmarks.compactMap(PlacedReadingBookmark.init), here: target?.currentPlacements ?? [])
+    /// Fires before `suggested(in:at:)` may change for the same bookmarks.
+    public var suggestionChanges: AnyPublisher<Void, Never> {
+        likely.changes
     }
 
-    /// Removes `slot`'s reading bookmark when it's at `target`, and otherwise sets it or moves it there, deciding from
-    /// `bookmarks` as the caller last saw them. Undo also restores the likely reading.
-    public func toggle(
-        _ slot: ReadingBookmarkSlot,
-        at target: ReadingBookmarkTarget,
-        bookmarks: [ReadingBookmark],
-        naming: ReadingBookmarkNaming
-    ) async throws -> ReadingBookmarkChange {
-        let previous = bookmarks.first { $0.slot == slot }.flatMap(PlacedReadingBookmark.init)
-        let undo = undo(slot, restoring: previous, likelySlot: likely.chosenSlot)
+    public func suggested(in bookmarks: ReadingBookmarks, at target: ReadingBookmarkTarget) -> ReadingBookmark {
+        switch target {
+        case .pages(_, let pages):
+            likely.suggested(in: bookmarks, on: pages)
+        case .ayah(let ayah):
+            likely.suggested(in: bookmarks, on: ayah)
+        }
+    }
 
-        if let previous, target.currentPlacements.contains(previous.placement) {
+    /// Decides whether to clear, move or set from `bookmark` as the caller last saw it.
+    ///
+    /// - Parameter undoFailed: Can come after the screen closes, since the toast can outlive it.
+    public func toggle(
+        _ bookmark: ReadingBookmark,
+        at target: ReadingBookmarkTarget,
+        naming: ReadingBookmarkNaming,
+        undoFailed: @escaping @MainActor (Error) -> Void
+    ) async throws -> ReadingBookmarkChange {
+        let slot = bookmark.slot
+        let previous = PlacedReadingBookmark(bookmark)
+        let undo = undo(slot, restoring: previous, to: likely.undoPoint, failed: undoFailed)
+
+        if let previous, target.currentPlaces.contains(previous.place) {
             let cleared = try await service.clearReadingBookmark(in: slot)
-            likely.choose(slot)
-            let toast = ReadingBookmarkUndoToast.removed(previous, name: naming.toastName(of: previous), undo: undo)
-            return ReadingBookmarkChange(bookmark: cleared, toast: toast, action: .remove)
+            likely.use(slot)
+            let toast = ReadingBookmarkUndoToast.cleared(previous, name: naming.toastName(of: previous), undo: undo)
+            return ReadingBookmarkChange(bookmark: cleared, toast: toast, action: .clear)
         }
 
-        let placed = try await service.addReadingBookmark(at: target.placement, slot: slot)
-        likely.choose(slot)
+        let placed = try await service.setReadingBookmark(at: target.place, slot: slot)
+        likely.use(slot)
         let name = naming.toastName(of: placed)
         let toast: Toast
         let action: ReadingBookmarkTargetAction
-        if previous != nil {
+        if let previous {
             action = .moveHere
             let showsExplanation = !explanationPreferences.hasExplainedMove
             explanationPreferences.hasExplainedMove = true
-            toast = ReadingBookmarkUndoToast.moved(to: placed, name: name, showsExplanation: showsExplanation, undo: undo)
+            toast = ReadingBookmarkUndoToast.moved(
+                to: placed,
+                from: previous.place,
+                name: name,
+                showsExplanation: showsExplanation,
+                undo: undo
+            )
         } else {
             action = .setHere
-            let showsExplanation = !explanationPreferences.hasExplainedSave
-            explanationPreferences.hasExplainedSave = true
-            toast = ReadingBookmarkUndoToast.saved(placed, name: name, showsExplanation: showsExplanation, undo: undo)
+            toast = savedToast(placed, name: name, undo: undo)
         }
         return ReadingBookmarkChange(bookmark: ReadingBookmark(placed), toast: toast, action: action)
+    }
+
+    /// - Throws: `ReadingBookmarkInUseError` when `slot` has a name or a place, `TextLengthLimitError` for a bad `name`.
+    public func add(
+        named name: String,
+        in slot: ReadingBookmarkSlot,
+        at place: ReadingBookmarkPlace?,
+        quran: Quran
+    ) async throws -> (bookmark: ReadingBookmark, toast: Toast?) {
+        let added = try await service.addReadingBookmark(in: slot, name: name, at: place, quran: quran)
+        guard let placed = PlacedReadingBookmark(added) else {
+            likely.added(slot)
+            return (added, nil)
+        }
+        likely.use(slot)
+        return (added, savedToast(placed, name: placed.name, undo: nil))
+    }
+
+    /// - Parameter undoFailed: Tells the user why Undo changed nothing. The toast can outlive the screen that shows it.
+    public func delete(
+        _ bookmark: ReadingBookmark,
+        quran: Quran,
+        undoFailed: @escaping @MainActor (Error) -> Void
+    ) async throws -> (bookmark: ReadingBookmark, toast: Toast) {
+        let undoPoint = likely.undoPoint
+        let deleted = try await service.deleteReadingBookmark(in: bookmark.slot, quran: quran)
+        likely.deleted(bookmark.slot)
+        let toast = ReadingBookmarkUndoToast.deleted(bookmark) { [service, likely] in
+            Task {
+                do {
+                    try await service.restoreDeletedReadingBookmark(bookmark, quran: quran)
+                    likely.undone(to: undoPoint)
+                } catch {
+                    undoFailed(error)
+                }
+            }
+        }
+        return (deleted, toast)
     }
 
     // MARK: Private
@@ -69,22 +124,30 @@ public struct ReadingBookmarkActions {
     private let likely: LikelyReadingBookmark
     private let explanationPreferences = ReadingBookmarkExplanationPreferences.shared
 
+    private func savedToast(_ bookmark: PlacedReadingBookmark, name: String?, undo: (() -> Void)?) -> Toast {
+        let showsExplanation = !explanationPreferences.hasExplainedSave
+        explanationPreferences.hasExplainedSave = true
+        return ReadingBookmarkUndoToast.saved(bookmark, name: name, showsExplanation: showsExplanation, undo: undo)
+    }
+
     private func undo(
         _ slot: ReadingBookmarkSlot,
         restoring previous: PlacedReadingBookmark?,
-        likelySlot: ReadingBookmarkSlot?
+        to undoPoint: LikelyReadingBookmark.UndoPoint,
+        failed: @escaping @MainActor (Error) -> Void
     ) -> () -> Void {
         { [service, likely] in
-            likely.restoreChoice(likelySlot)
             Task {
                 do {
                     if let previous {
-                        try await service.addReadingBookmark(at: previous.placement, slot: slot)
+                        try await service.setReadingBookmark(at: previous.place, slot: slot)
                     } else {
                         try await service.clearReadingBookmark(in: slot)
                     }
+                    likely.undone(to: undoPoint)
                 } catch {
                     crasher.recordError(error, reason: "Failed to undo reading bookmark change")
+                    failed(error)
                 }
             }
         }

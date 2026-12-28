@@ -4,7 +4,6 @@
 "button.more" = "更多";
 "button.cancel" = "取消";
 "button.ok" = "确认";
-"button.remove" = "移除";
 "button.retry" = "重试";
 "button.undo" = "撤销";
 /* VoiceOver label or value while something loads. */
@@ -98,6 +97,7 @@
 "setting.quran_account.sync_devices" = "在所有设备间同步书签";
 "setting.quran_account.custom_collections" = "同步你的自定义收藏集";
 "setting.quran_account.attach_notes" = "同步你的经文笔记";
+"menu.mode" = "阅读视图";
 "menu.arabic" = "阿拉伯语";
 "menu.translation" = "翻译/注释";
 "menu.select_translation" = "选择翻译/注释";
@@ -106,6 +106,9 @@
 "menu.fontSizeLetter" = "A";
 "menu.translationFontSize" = "翻译大小";
 "menu.arabicFontSize" = "古兰经大小";
+"menu.fontSize.smaller" = "更小";
+"menu.fontSize.larger" = "更大";
+"menu.fontSize.position" = "第%1$d级，共%2$d级";
 "menu.twoPages" = "2页并排（横向模式）";
 "menu.verticalScrolling" = "垂直滚动";
 "menu.linePageDividers" = "行分隔线";
@@ -226,7 +229,7 @@
 "bookmarks.collections.add" = "添加收藏集";
 "bookmarks.highlights" = "高亮";
 "bookmarks.collections.favorites" = "收藏";
-"bookmarks.collections.mine" = "我的收藏集";
+"bookmarks.collections.mine" = "书签收藏集";
 "bookmarks.collections.new" = "新建收藏集…";
 "bookmarks.collections.new.placeholder" = "收藏集名称";
 "bookmarks.collections.name.empty" = "收藏集名称不能为空。";
@@ -239,6 +242,10 @@
 "bookmarks.collections.delete.confirmation.message" = "此收藏集包含书签。确定要删除吗？";
 "bookmarks.collections.no-data.title" = "暂无收藏集";
 "bookmarks.collections.no-data.text" = "创建收藏集，按主题、杜阿或背诵计划整理经文。";
+"bookmarks.collections.search.placeholder.text" = "搜索您的收藏集";
+/* No collection matches the search. %@ is the search text. */
+"bookmarks.collections.search.no-results.title" = "没有收藏集与 \"%@\" 匹配";
+"bookmarks.collections.search.no-results.text" = "请尝试其他名称，或新建收藏集。";
 "bookmarks.collections.ayahs.delete-hint" = "向左轻扫书签即可删除。";
 /* Delete All confirmation on a collection's page. %@ is the collection's name. */
 "bookmarks.collections.ayahs.delete-all.confirmation" = "确定要从“%@”中移除所有经文吗？";
@@ -257,8 +264,11 @@
 "notes.sync.no-data.title" = "还没有笔记";
 "notes.sync.no-data.text" = "阅读时长按一节经文，然后轻点“添加笔记”来写下您的第一条笔记。";
 "notes.new" = "新建笔记";
+"notes.ayah.no-data.text" = "轻点“新建笔记”来写一条笔记。";
 "notes.delete-note.alert.title" = "删除笔记";
 "notes.delete-note.alert.body" = "此笔记将被删除。";
+"notes.delete-note.alert.permanent" = "此笔记删除后无法恢复。";
+"notes.deleted" = "已删除笔记";
 "notes.editor.edited" = "编辑于 %@";
 "notes.editor.delete" = "删除笔记";
 "notes.editor.discard.title" = "放弃更改？";
@@ -282,7 +292,7 @@
 "ayah.menu.share-tile" = "共享";
 /* Ayah menu tile that opens the selected ayahs in the translation view, which also shows tafsirs. It labels a small tile, so keep it to one short word. */
 "ayah.menu.translation" = "翻译";
-"ayah.menu.save-to-collection" = "保存到收藏集…";
+"ayah.menu.save-to-collection" = "保存到书签收藏集…";
 "ayah.menu.play-end-juz" = "直到Juz'结束";
 "ayah.menu.play-end-surah" = "直到苏拉结束";
 "ayah.menu.play-end-page" = "直到页面结束";
@@ -301,11 +311,12 @@
 "ayah.menu.reading-bookmark.single-ayah-only" = "请选择一节经文";
 "ayah.menu.reading-bookmark.saved" = "阅读书签已保存至 %@";
 /* Subtitle of the toast shown the first time a reading bookmark is saved */
-"ayah.menu.reading-bookmark.saved.explanation" = "随着阅读移动它。你有三个，每段阅读进度各用一个。";
+"ayah.menu.reading-bookmark.saved.explanation" = "随着阅读移动它。它会记住你的最新位置。";
 "ayah.menu.reading-bookmark.moved-to" = "阅读书签已移至 %@";
 /* Subtitle of the toast shown the first time a reading bookmark is moved */
 "ayah.menu.reading-bookmark.moved.explanation" = "阅读书签由你移动，而不是新增。若要保留经文，请将其保存到收藏集。";
-"ayah.menu.reading-bookmark.removed" = "已移除 %@ 的阅读书签";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. */
+"ayah.menu.reading-bookmark.cleared" = "已清除阅读书签";
 /* Badge on the ayah menu's Reading Bookmark row. */
 "ayah.menu.reading-bookmark.new" = "新";
 /* VoiceOver label for a reading bookmark on an ayah, also read first in the VoiceOver value of the Ayah menu's reading bookmark button. %1$@ is "ayah.menu.reading-bookmark.title" and %2$@ is the bookmark's name, or its color when it has none, such as "Teal" */
@@ -319,7 +330,6 @@
 "highlight.color.teal" = "蓝绿色";
 "highlight.color.orange" = "橙色";
 /* Selector UI */
-"reading.selector.selectMushaf.short" = "选择";
 "reading.selector.selectMushaf.long" = "设为当前Mushaf";
 "reading.selector.title" = "选择Mushaf";
 "reading.selector.group.uthmani" = "奥斯曼体";
@@ -414,22 +424,24 @@
 "bookmarks.reading.title" = "阅读书签";
 /* Button that collapses the additional reading bookmarks. */
 "bookmarks.reading.show-less" = "收起";
-/* Reading bookmarks menu explanation below its title. */
-"bookmarks.reading.description" = "每项阅读各用一个，例如通读全经或背诵。";
-/* Reading bookmarks menu heading above the explanation, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.title" = "最多可在三项阅读中记住位置";
-/* Subtitle of the suggested reading bookmark row, shown while no reading bookmark is placed. */
-"bookmarks.reading.first-run.suggested" = "建议用于你的第一项阅读";
+/* Reading bookmarks menu explanation below its title. "Each one" is a reading bookmark. A mushaf is a physical copy of the Quran. */
+"bookmarks.reading.description" = "每个书签只记住一个位置，就像纸质古兰经里的书签。再次设置时，它会移到新位置。";
 /* Reading bookmark row subtitle when the bookmark is at the current ayah or page. */
 "bookmarks.reading.saved-here" = "已保存在这里";
 /* Reading bookmark row subtitle when the bookmark has no position. */
-"bookmarks.reading.not-placed" = "尚未放置";
+"bookmarks.reading.not-placed" = "未设置";
+/* Title of the alert after tapping a reading bookmark in Bookmarks that has no place to open yet. Use the same word as "bookmarks.reading.not-placed". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.not-set-alert.title" = "“%@”尚未设置";
+/* Message of the alert about a reading bookmark that has no place yet: how to give it one. The bookmark button is the ribbon at the top of the Quran page. */
+"bookmarks.reading.not-set-alert.message" = "阅读时，点击书签按钮即可保存你的位置。";
 /* Reading bookmark row subtitle with the bookmark's ayah or page. */
 "bookmarks.reading.location" = "位于 %@";
 /* Action that moves a reading bookmark to the current ayah or page. */
 "bookmarks.reading.move-here" = "移到这里";
 /* Button that places an unplaced reading bookmark at the current ayah or page. */
 "bookmarks.reading.set-here" = "设在这里";
+/* Button that takes a reading bookmark off the current ayah or page but keeps its name. Don't use the word for "button.delete", which also removes the name. */
+"bookmarks.reading.clear" = "清除";
 /* A reading bookmark's name field, with the bookmark's color name: the rename alert's placeholder and a VoiceOver label. */
 "bookmarks.reading.name.accessibility-label" = "%@书签名称";
 /* Long-press menu action that opens the Quran at a reading bookmark. */
@@ -438,14 +450,60 @@
 "bookmarks.reading.set-named-here" = "将%@设在这里";
 /* Action that moves a reading bookmark to the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
 "bookmarks.reading.move-named-here" = "将%@移到这里";
-/* Action that removes a reading bookmark from the current ayah or page. %@ is the bookmark's name, or its color such as "Teal". */
-"bookmarks.reading.remove-named" = "移除%@";
+/* VoiceOver label for "bookmarks.reading.clear" that names the bookmark. Use the same word, not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.clear-named" = "清除%@";
+/* VoiceOver hint for the reader's reading bookmark button when a tap places the bookmark, which isn't set yet. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.set-here.hint" = "将其设在此页。";
+/* VoiceOver hint for the reader's reading bookmark button when a tap moves the bookmark here from another page or ayah. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.move-here.hint" = "将其移到此页。";
+/* VoiceOver hint for the reader's reading bookmark button when a tap takes the bookmark off this page. Use the same word as "bookmarks.reading.clear", not the word for Delete. "It" is the reading bookmark, which VoiceOver has just read. */
+"bookmarks.reading.clear.hint" = "将其从此页清除。";
+/* VoiceOver hint for the reader's reading bookmark button when a tap changes nothing yet, but shows what can be done with the bookmark. "Its" is the reading bookmark's, which VoiceOver has just read. */
+"bookmarks.reading.choices.hint" = "打开其选项。";
 /* Toast after saving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page. */
 "bookmarks.reading.named.saved" = "%1$@已保存至 %2$@";
 /* Toast after moving a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it moved to. */
 "bookmarks.reading.named.moved-to" = "%1$@已移至 %2$@";
-/* Toast after removing a reading bookmark the action named. %1$@ is its name, or its color such as "Teal", and %2$@ is the ayah or page it was on. */
-"bookmarks.reading.named.removed" = "已移除 %2$@ 的%1$@";
+/* Toast after clearing a reading bookmark. Use the same word as "bookmarks.reading.clear", not the word for Delete. %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.cleared" = "已清除%@";
+/* Toast after deleting a reading bookmark, which removes its name and its place. Use the same word as "button.delete". %@ is the bookmark's name, or its color such as "Teal". */
+"bookmarks.reading.named.deleted" = "已删除%@";
+/* Second line of the toast after clearing or deleting a reading bookmark: where the bookmark was. %@ is an ayah or a page, such as "Al-Kahf, Page 293". */
+"bookmarks.reading.toast.was-at" = "原位于 %@";
+/* Second line of the toast after moving a reading bookmark: where the bookmark was before. %@ is an ayah or a page, such as "Page 3". */
+"bookmarks.reading.toast.moved-from" = "原位置：%@";
+/* Error when bringing back a deleted reading bookmark whose color another one took meanwhile. */
+"bookmarks.reading.in-use" = "另一个阅读书签已使用此颜色。";
+/* Row below the reading bookmarks in use that opens a sheet to add another one. */
+"bookmarks.reading.new" = "新建阅读书签…";
+/* Title of the sheet that adds a reading bookmark. The same words as "bookmarks.reading.new", without the dots. */
+"bookmarks.reading.new.title" = "新建阅读书签";
+/* Placeholder of the field for the new reading bookmark's name. */
+"bookmarks.reading.new.name" = "名称";
+/* Button that creates the new reading bookmark and places it at the current ayah or page. Not the same as "bookmarks.reading.set-here", which places one that already exists. */
+"bookmarks.reading.new.add-here" = "添加到这里";
+/* Button that creates the new reading bookmark without placing it anywhere yet. */
+"bookmarks.reading.new.add" = "添加";
+/* VoiceOver label for the new reading bookmark's color. VoiceOver then reads the color, such as "Red". */
+"bookmarks.reading.new.color" = "颜色";
+/* Suggested name for a reading bookmark that keeps the place in the new ayahs someone is memorizing. */
+"bookmarks.reading.suggested-name.memorization" = "背诵";
+/* Suggested name for a reading bookmark that keeps the place in a khatmah: reading the whole Quran, from start to end. */
+"bookmarks.reading.suggested-name.khatmah" = "通读";
+/* Suggested name for a reading bookmark that keeps the place when going back over what someone has memorized. */
+"bookmarks.reading.suggested-name.review" = "复习";
+/* Suggested name for a reading bookmark that keeps the place when following along with a reciter. */
+"bookmarks.reading.suggested-name.listening" = "聆听";
+/* Suggested name for a reading bookmark that keeps the place when studying a tafsir, the Quran's explanation. */
+"bookmarks.reading.suggested-name.tafsir" = "经注";
+/* Title of the alert when someone who has three reading bookmarks tries to add another. */
+"bookmarks.reading.limit.title" = "最多三个阅读书签";
+/* Message of the alert when someone has three reading bookmarks. It names what they can use as often as they like: "bookmarks.highlights" and "bookmarks.collections". */
+"bookmarks.reading.limit.message" = "高亮和收藏集没有数量限制。";
+/* The same alert in Bookmarks, where no ayah is selected: "bookmarks.reading.limit.message", then where to find both. "Hold" is a long press on an ayah of the Quran page. */
+"bookmarks.reading.limit.message-outside-reader" = "高亮和收藏集没有数量限制。阅读时长按一节经文即可使用。";
+/* Button in the alert when someone has three reading bookmarks. It opens the ayah's menu, where they can highlight it. */
+"bookmarks.reading.limit.highlight" = "高亮经文…";
 /* VoiceOver state when the additional reading bookmarks are visible. */
 "accessibility.expanded" = "已展开";
 /* VoiceOver state when the additional reading bookmarks are hidden. */

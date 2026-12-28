@@ -106,6 +106,10 @@ final class ContentLineViewModel: ObservableObject {
         overlays.pageReadingBookmarks(on: page)
     }
 
+    var readingBookmarkClearedByTap: PlacedReadingBookmark? {
+        overlays.readingBookmarkClearedByTap(on: page)
+    }
+
     var drawsAyahNumbersAndSuraHeaders: Bool {
         reading.drawsAyahNumbersAndSuraHeaders
     }
@@ -253,6 +257,13 @@ final class ContentLineViewModel: ObservableObject {
             y: point.y - contentFrame.minY
         )
         return currentLayout.verse(at: localPoint)
+    }
+
+    func globalFrame(of ayahs: [AyahNumber]) -> CGRect {
+        ayahs
+            .compactMap { currentLayout?.selectionAnchors(for: $0) }
+            .reduce(CGRect.null) { $0.union($1.start).union($1.end) }
+            .offsetBy(dx: contentFrame.minX, dy: contentFrame.minY)
     }
 
     // MARK: Private

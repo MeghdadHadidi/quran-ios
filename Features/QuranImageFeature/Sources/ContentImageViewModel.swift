@@ -94,6 +94,10 @@ class ContentImageViewModel: ObservableObject {
         overlays.pageReadingBookmarks(on: page)
     }
 
+    var readingBookmarkClearedByTap: PlacedReadingBookmark? {
+        overlays.readingBookmarkClearedByTap(on: page)
+    }
+
     func loadImagePage() async {
         guard ReadingPreferences.shared.reading == reading else {
             return
@@ -164,6 +168,16 @@ class ContentImageViewModel: ObservableObject {
             y: point.y - imageFrame.minY
         )
         return imagePage?.wordFrames.wordAtLocation(localPoint, imageScale: scale)
+    }
+
+    func globalFrame(of ayahs: [AyahNumber]) -> CGRect {
+        guard let wordFrames = imagePage?.wordFrames else {
+            return .null
+        }
+        return ayahs
+            .flatMap { wordFrames.wordFramesForVerse($0) }
+            .reduce(CGRect.null) { $0.union($1.rect.scaled(by: scale)) }
+            .offsetBy(dx: imageFrame.minX, dy: imageFrame.minY)
     }
 
     // MARK: Private
