@@ -931,6 +931,7 @@ private func featuresTargets() -> [[Target]] {
 
         target(type, name: "SearchFeature", dependencies: [
             "AppDependencies",
+            "Crashing",
             "QuranTextKit",
             "QuranLocalization",
             "FeaturesSupport",

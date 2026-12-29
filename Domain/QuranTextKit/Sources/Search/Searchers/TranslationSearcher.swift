@@ -9,6 +9,7 @@ import QuranKit
 import QuranText
 import TranslationService
 import VerseTextPersistence
+import VLogging
 
 struct TranslationSearcher: Searcher {
     // MARK: Internal
@@ -24,9 +25,14 @@ struct TranslationSearcher: Searcher {
                 versePersistence: persistence,
                 source: .translation(translation)
             )
-            let results = try await persistenceSearcher.autocomplete(term: term, quran: quran)
-            if !results.isEmpty {
-                return results
+            do {
+                let results = try await persistenceSearcher.autocomplete(term: term, quran: quran)
+                if !results.isEmpty {
+                    return results
+                }
+            } catch {
+                try Task.checkCancellation()
+                logFailure(of: translation)
             }
         }
         return []
@@ -39,9 +45,10 @@ struct TranslationSearcher: Searcher {
         }
     }
 
+    /// Skips translations that can't be searched, such as ones with a corrupt file, and throws only if all of them can't.
     func search(for term: SearchTerm, quran: Quran) async throws -> [SearchResults] {
         let translations = try await getDownloadedTranslations()
-        return try await withThrowingTaskGroup(of: (Int, [SearchResults]).self) { group in
+        let results = await withTaskGroup(of: IndexedResult.self) { group in
             for (index, translation) in translations.enumerated() {
                 let persistence = versePersistenceBuilder(translation)
                 group.addTask {
@@ -49,18 +56,48 @@ struct TranslationSearcher: Searcher {
                         versePersistence: persistence,
                         source: .translation(translation)
                     )
-                    return (index, try await persistenceSearcher.search(for: term, quran: quran))
+                    do {
+                        return (index, .success(try await persistenceSearcher.search(for: term, quran: quran)))
+                    } catch {
+                        return (index, .failure(error))
+                    }
                 }
             }
-            var results = [[SearchResults]](repeating: [], count: translations.count)
-            for try await (index, translationResults) in group {
+            var results = [Result<[SearchResults], Error>](repeating: .success([]), count: translations.count)
+            for await (index, translationResults) in group {
                 results[index] = translationResults
             }
-            return results.flatMap { $0 }
+            return results
         }
+        try Task.checkCancellation()
+
+        var searchResults: [SearchResults] = []
+        var firstError: Error?
+        var failures = 0
+        for (translation, result) in zip(translations, results) {
+            switch result {
+            case .success(let translationResults):
+                searchResults += translationResults
+            case .failure(let error):
+                logFailure(of: translation)
+                firstError = firstError ?? error
+                failures += 1
+            }
+        }
+        if let firstError, failures == translations.count {
+            throw firstError
+        }
+        return searchResults
     }
 
     // MARK: Private
+
+    private typealias IndexedResult = (index: Int, result: Result<[SearchResults], Error>)
+
+    /// Leaves out the error, which could carry the search text.
+    private func logFailure(of translation: Translation) {
+        logger.error("Search: couldn't search translation \(translation.id)")
+    }
 
     private func getDownloadedTranslations() async throws -> [Translation] {
         let translations = try await localTranslationRetriever.getLocalTranslations()

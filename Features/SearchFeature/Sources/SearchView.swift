@@ -18,7 +18,6 @@ struct SearchView: View {
 
     var body: some View {
         SearchViewUI(
-            error: $viewModel.error,
             uiState: viewModel.uiState,
             searchState: viewModel.searchState,
             term: viewModel.searchTerm,
@@ -34,8 +33,6 @@ struct SearchView: View {
 }
 
 private struct SearchViewUI: View {
-    @Binding var error: Error?
-
     let uiState: SearchUIState
     let searchState: SearchState
 
@@ -66,11 +63,12 @@ private struct SearchViewUI: View {
                     }
                 case .searchResult(let results):
                     searchResultsView(searchResults: results)
+                case .failed:
+                    LoadFailureView(retry: { search(term) })
                 }
             }
         }
         .task { await start() }
-        .errorAlert(error: $error)
     }
 
     var noResultsData: some View {
@@ -203,13 +201,11 @@ struct SearchView_Previews: PreviewProvider {
 
         @State var uiState = SearchUIState.search("abc")
         @State var searchState = SearchState.searching
-        @State var error: Error?
         @State var autocompletions: [SearchText] = []
 
         var body: some View {
             NavigationView {
                 SearchViewUI(
-                    error: $error,
                     uiState: uiState,
                     searchState: searchState,
                     term: "is",
@@ -248,7 +244,10 @@ struct SearchView_Previews: PreviewProvider {
                                 uiState = .search("abc")
                                 searchState = .searching
                             }
-                            Button("Error") { error = URLError(.notConnectedToInternet) }
+                            Button("Error") {
+                                uiState = .search("abc")
+                                searchState = .failed
+                            }
                         }
                     }
                 }

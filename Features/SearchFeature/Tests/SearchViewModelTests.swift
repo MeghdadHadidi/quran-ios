@@ -60,7 +60,7 @@ final class SearchViewModelTests: XCTestCase {
         defer { task.cancel() }
         await settle()
         sut.search(for: "الرحمن")
-        await waitUntil { sut.error != nil && sut.searchResults == [] }
+        await waitUntil { sut.hasFailed }
 
         try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
         sut.searchForUserTypedTerm()
@@ -74,8 +74,7 @@ final class SearchViewModelTests: XCTestCase {
         var task = Task { await sut.start() }
         await settle()
         sut.search(for: "الرحمن")
-        await waitUntil { sut.error != nil && sut.searchResults == [] }
-        sut.error = nil
+        await waitUntil { sut.hasFailed }
 
         try FileManager.default.copyItem(at: QuranResources.quranUthmaniV2Database, to: quranFileURL)
         task.cancel()
@@ -84,8 +83,7 @@ final class SearchViewModelTests: XCTestCase {
         defer { task.cancel() }
         await settle()
 
-        XCTAssertEqual(sut.searchResults, [])
-        XCTAssertNil(sut.error)
+        XCTAssertTrue(sut.hasFailed)
     }
 
     func test_search_doesNotSendSearchTermToAnalytics() async {
@@ -132,8 +130,16 @@ final class SearchViewModelTests: XCTestCase {
 private extension SearchViewModel {
     var searchResults: [SearchResults]? {
         switch searchState {
-        case .searching: nil
+        case .searching, .failed: nil
         case .searchResult(let results): results
+        }
+    }
+
+    var hasFailed: Bool {
+        if case .failed = searchState {
+            true
+        } else {
+            false
         }
     }
 }
