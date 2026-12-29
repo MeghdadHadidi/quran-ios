@@ -132,6 +132,14 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
                 ))
             }
             .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay {
+                AyahAccessibilityElements(
+                    placements: layout.ayahPlacements,
+                    bookmarks: ayahReadingBookmarks,
+                    onActivate: onAyahReadingBookmarkTap
+                )
+            }
             .overlay {
                 AyahReadingBookmarkTargets(
                     markers: layout.ayahMarkers,
@@ -139,6 +147,8 @@ public struct AdaptiveImageScrollView<Header: View, Footer: View>: View {
                     pressedAyah: $pressedReadingBookmarkAyah,
                     onTap: onAyahReadingBookmarkTap
                 )
+                // The ayah elements describe the bookmarks and open the same menu.
+                .accessibilityHidden(true)
             }
     }
 

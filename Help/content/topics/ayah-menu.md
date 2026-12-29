@@ -31,3 +31,4 @@ Tap and hold an ayah, then lift your finger. A menu opens where you can play, sh
 - A reading bookmark marks 1 place. When several ayahs are selected, the reading bookmark row is gray and says **Select a single Ayah**.
 - The small arrow at the end of the reading bookmark row lists all your reading bookmarks.
 - In Translation view you can also tap an ayah’s number, such as **2:255**, to open the menu.
+- With VoiceOver, each ayah on the page is read as its surah name and ayah number. Double-tap it to open the menu. To hear the Quran, play the recitation.

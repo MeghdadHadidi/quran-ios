@@ -92,6 +92,24 @@ final class LinePageGeometryTests: XCTestCase {
         assertEqual(header.frame, CGRect(x: 7.777778, y: 160.071429, width: 384.444444, height: 96.111111))
     }
 
+    func testVerseRectsCoverEveryVerseWithoutHighlights() {
+        let data = makeData()
+        let layout = makeEngine().layout(
+            LinePageGeometryInput(
+                availableSize: CGSize(width: 400, height: 800),
+                orientation: .portrait,
+                pageParity: .odd,
+                displaySettings: LinePageDisplaySettings(showHeaderFooter: true, showSidelines: false),
+                data: data,
+                suraHeaderAspectRatio: 0.25
+            )
+        )
+
+        XCTAssertTrue(layout.highlightRects.isEmpty)
+        XCTAssertEqual(Set(layout.verseRects.map(\.ayah)), Set(data.highlightSpans.map(\.ayah)))
+        XCTAssertFalse(layout.verseRects.isEmpty)
+    }
+
     func testVerseHitTestingAndSelectionAnchorsFollowAyahSpans() throws {
         let firstAyah = try ayah(1, 1)
         let secondAyah = try ayah(1, 2)

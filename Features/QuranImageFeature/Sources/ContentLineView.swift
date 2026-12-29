@@ -146,6 +146,16 @@ private struct ContentLineViewBody: View {
             alignment: .topLeading
         )
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .overlay {
+            if let layout {
+                AyahAccessibilityElements(
+                    placements: AyahAccessibilityPlacement.placements(in: layout),
+                    bookmarks: ayahReadingBookmarks,
+                    onActivate: onAyahReadingBookmarkTap
+                )
+            }
+        }
         .overlay {
             if let layout {
                 AyahReadingBookmarkTargets(
@@ -154,6 +164,8 @@ private struct ContentLineViewBody: View {
                     pressedAyah: $pressedReadingBookmarkAyah,
                     onTap: onAyahReadingBookmarkTap
                 )
+                // The ayah elements describe the bookmarks and open the same menu.
+                .accessibilityHidden(true)
             }
         }
         .environment(\.layoutDirection, .leftToRight)

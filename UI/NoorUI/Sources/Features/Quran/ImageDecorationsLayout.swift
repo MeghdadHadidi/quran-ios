@@ -14,6 +14,8 @@ struct ImageDecorationsLayout {
     let undimmedLineRects: [CGRect]?
     let suraHeaders: [SuraHeaderPlacement]
     let ayahMarkers: [AyahMarkerPlacement]
+    /// Every ayah with word frames on the page, in reading order.
+    let ayahPlacements: [AyahAccessibilityPlacement]
 
     var drawnAyahMarkers: [AyahMarkerPlacement] {
         drawsAyahNumbersAndSuraHeaders ? ayahMarkers : []
@@ -38,6 +40,9 @@ struct ImageDecorationsLayout {
                 let lineRects = Self.lineRects(of: decorations.wordFrames.wordFramesForVerse(verse), scale: scale)
                 return lineRects.isEmpty ? nil : VerseHighlightPlacement(id: verse, lineRects: lineRects, color: color)
             }
+        ayahPlacements = Dictionary(grouping: decorations.wordFrames.frames, by: \.word.verse)
+            .sorted { $0.key < $1.key }
+            .map { AyahAccessibilityPlacement(ayah: $0.key, lineRects: Self.lineRects(of: $0.value, scale: scale)) }
         undimmedLineRects = decorations.undimmedVerses.map { undimmedVerses in
             undimmedVerses.sorted().flatMap {
                 Self.lineRects(of: decorations.wordFrames.wordFramesForVerse($0), scale: scale)

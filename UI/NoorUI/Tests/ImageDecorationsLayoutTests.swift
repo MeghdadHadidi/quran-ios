@@ -68,6 +68,19 @@ final class ImageDecorationsLayoutTests: XCTestCase {
         XCTAssertEqual(layout.undimmedLineRects, [])
     }
 
+    func testAyahPlacementsCoverUnhighlightedVersesInReadingOrder() {
+        let layout = makeLayout(scale: WordFrameScale(scale: 0.5, xOffset: 10, yOffset: 20))
+
+        XCTAssertEqual(layout.ayahPlacements, [
+            AyahAccessibilityPlacement(ayah: verses[0], lineRects: [CGRect(x: 70, y: 40, width: 20, height: 20)]),
+            AyahAccessibilityPlacement(ayah: verses[1], lineRects: [
+                CGRect(x: 20, y: 40, width: 50, height: 20),
+                CGRect(x: 30, y: 90, width: 30, height: 20),
+            ]),
+        ])
+        XCTAssertEqual(layout.ayahPlacements[1].frame, CGRect(x: 20, y: 40, width: 50, height: 70))
+    }
+
     private var verses: [AyahNumber] {
         Quran.hafsMadani1405.suras[1].verses
     }
